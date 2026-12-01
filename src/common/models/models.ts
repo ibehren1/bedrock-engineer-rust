@@ -690,6 +690,81 @@ const MODEL_REGISTRY: ModelConfig[] = [
     }
   },
 
+  // Amazon Ergo 1.0
+  // Amazon's open-weight model for agentic coding and long-running professional
+  // work (launched 2026-12-01): a 1.1T-parameter mixture-of-experts with 55B
+  // active per token. Text in, text out; 1M context window, 131,072 max output.
+  // Bedrock offers no in-region invocation of the bare model ID (`amazon.ergo-1.0`),
+  // so there is no `base` profile — only `global.amazon.ergo-1.0` and the US geo
+  // `us.amazon.ergo-1.0` (source regions us-east-1/us-east-2/us-west-1/us-west-2).
+  // The global profile also serves ca-west-1, ap-east-2, ap-southeast-5/6/7,
+  // il-central-1, af-south-1 and mx-central-1, which this registry has no region
+  // entries for.
+  // Reasoning is always on (the model card's OpenAI-compatible sample takes
+  // `reasoning_effort` low..max and rejects "none"). The Converse field name for
+  // effort is not documented, so no thinking fields are sent and the model runs at
+  // its default effort; `supportsThinking` stays off until that is verified.
+  // Pricing (Bedrock global, per 1M in/out/cache-read/cache-write with a 30-minute
+  // TTL): $1/$3/$0.03/$1.25, stored per 1K; the US profile costs 10% more.
+  {
+    baseId: 'ergo-1.0',
+    name: 'Amazon Ergo 1.0',
+    provider: 'amazon',
+    category: 'text',
+    toolUse: true,
+    maxTokensLimit: 131072,
+    inferenceProfiles: [
+      {
+        type: 'global',
+        prefix: 'global',
+        regions: [
+          'us-east-1',
+          'us-east-2',
+          'us-west-1',
+          'us-west-2',
+          'ca-central-1',
+          'eu-central-1',
+          'eu-central-2',
+          'eu-north-1',
+          'eu-south-1',
+          'eu-south-2',
+          'eu-west-1',
+          'eu-west-2',
+          'eu-west-3',
+          'ap-northeast-1',
+          'ap-northeast-2',
+          'ap-northeast-3',
+          'ap-south-1',
+          'ap-south-2',
+          'ap-southeast-1',
+          'ap-southeast-2',
+          'ap-southeast-3',
+          'ap-southeast-4',
+          'sa-east-1'
+        ],
+        displaySuffix: '(Global)'
+      },
+      {
+        type: 'regional-us',
+        prefix: 'us',
+        regions: ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2'],
+        displaySuffix: '(US)'
+      }
+    ],
+    pricing: {
+      input: 0.001,
+      output: 0.003,
+      cacheRead: 0.00003,
+      cacheWrite: 0.00125
+    },
+    // The stored rates are the global rate: the US profile costs 10% more.
+    pricingRules: { profileMultiplier: { us: 1.1 } },
+    cache: {
+      supported: true,
+      cacheableFields: ['messages', 'system']
+    }
+  },
+
   // Amazon Nova Pro
   {
     baseId: 'nova-pro-v1:0',

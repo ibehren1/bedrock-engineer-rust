@@ -263,6 +263,48 @@ describe('OpenAI GPT-6.2 registry integration', () => {
   })
 })
 
+// Amazon Ergo 1.0 is served only through the global and US cross-region
+// inference profiles (no in-region invocation of the bare model ID).
+describe('Amazon Ergo 1.0 registry integration', () => {
+  test('is exposed as global.* and us.* profiles only', () => {
+    const ids = allModels.map((m) => m.modelId)
+    expect(ids).toContain('global.amazon.ergo-1.0')
+    expect(ids).toContain('us.amazon.ergo-1.0')
+    expect(ids).not.toContain('amazon.ergo-1.0')
+    expect(ids).not.toContain('eu.amazon.ergo-1.0')
+    expect(allModels.find((m) => m.modelId === 'global.amazon.ergo-1.0')?.modelName).toBe(
+      'Amazon Ergo 1.0 (Global)'
+    )
+  })
+
+  test('is a text model with tools and caching but no thinking fields', () => {
+    const config = getModelConfig('us.amazon.ergo-1.0')
+    expect(config?.name).toBe('Amazon Ergo 1.0')
+    expect(config?.maxTokensLimit).toBe(131072)
+    expect(config?.toolUse).toBe(true)
+    expect(config?.supportsThinking).toBeFalsy()
+    expect(config?.cache?.supported).toBe(true)
+  })
+
+  test('offers the US profile only in US regions and the global one elsewhere', () => {
+    const eu = getModelsForRegion('eu-west-1').map((m) => m.modelId)
+    expect(eu).toContain('global.amazon.ergo-1.0')
+    expect(eu).not.toContain('us.amazon.ergo-1.0')
+    expect(getModelsForRegion('ca-central-1').map((m) => m.modelId)).not.toContain(
+      'us.amazon.ergo-1.0'
+    )
+    expect(getModelsForRegion('us-west-1').map((m) => m.modelId)).toContain('us.amazon.ergo-1.0')
+  })
+
+  test('is priced at the global rate ($1/$3/$0.03/$1.25 per 1M)', () => {
+    const calc = new PricingCalculator('global.amazon.ergo-1.0')
+    expect(calc.calculateInputCost(1_000_000)).toBeCloseTo(1, 5)
+    expect(calc.calculateOutputCost(1_000_000)).toBeCloseTo(3, 5)
+    expect(calc.calculateCacheReadCost(1_000_000)).toBeCloseTo(0.03, 5)
+    expect(calc.calculateCacheWriteCost(1_000_000)).toBeCloseTo(1.25, 5)
+  })
+})
+
 // Claude Opus 5.5 uses an unsuffixed base ID (`anthropic.claude-opus-5-5`) that
 // contains Opus 5's base ID, so config resolution has to prefer the longest
 // match. Bedrock offers no in-region invocation, only global + US/EU/JP geos.
@@ -602,6 +644,7 @@ describe('model output ceilings', () => {
     ['us.openai.gpt-6.1-terra', 128000],
     ['us.openai.gpt-6.2-astra', 128000],
     ['us.openai.gpt-6.2-sol', 128000],
+    ['global.amazon.ergo-1.0', 131072],
     ['us.openai.gpt-6-sol', 128000],
     ['us.openai.gpt-6-luna', 128000],
     ['openai.gpt-oss-120b-1:0', 16384],

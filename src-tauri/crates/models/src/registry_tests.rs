@@ -337,6 +337,51 @@ mod openai_gpt_6_2 {
     }
 }
 
+mod amazon_ergo_1_0 {
+    use super::*;
+
+    #[test]
+    fn exposed_as_global_and_us_profiles_only() {
+        let ids = ids();
+        assert!(has(&ids, "global.amazon.ergo-1.0"));
+        assert!(has(&ids, "us.amazon.ergo-1.0"));
+        assert!(!has(&ids, "amazon.ergo-1.0"));
+        assert!(!has(&ids, "eu.amazon.ergo-1.0"));
+        assert_eq!(
+            find("global.amazon.ergo-1.0").unwrap().model_name,
+            "Amazon Ergo 1.0 (Global)"
+        );
+    }
+
+    #[test]
+    fn config_is_text_with_tools_and_caching_but_no_thinking_fields() {
+        let config = get_model_config("us.amazon.ergo-1.0").unwrap();
+        assert_eq!(config.name, "Amazon Ergo 1.0");
+        assert_eq!(config.max_tokens_limit, 131072);
+        assert!(config.tool_use);
+        assert!(!config.supports_thinking.unwrap_or(false));
+        assert!(config.cache.as_ref().unwrap().supported);
+    }
+
+    #[test]
+    fn us_profile_only_in_us_regions_global_everywhere() {
+        let ids = region_ids("eu-west-1");
+        assert!(has(&ids, "global.amazon.ergo-1.0"));
+        assert!(!has(&ids, "us.amazon.ergo-1.0"));
+        assert!(!has(&region_ids("ca-central-1"), "us.amazon.ergo-1.0"));
+        assert!(has(&region_ids("us-west-1"), "us.amazon.ergo-1.0"));
+    }
+
+    #[test]
+    fn priced_at_the_global_rate() {
+        let calc = PricingCalculator::new("global.amazon.ergo-1.0");
+        assert_close(calc.calculate_input_cost(1_000_000), 1.0);
+        assert_close(calc.calculate_output_cost(1_000_000), 3.0);
+        assert_close(calc.calculate_cache_read_cost(1_000_000), 0.03);
+        assert_close(calc.calculate_cache_write_cost(1_000_000), 1.25);
+    }
+}
+
 /// Shared shape of the Opus 5.5 / Sonnet 5.5 / Haiku 5.5 describe blocks.
 fn assert_geo_profiles_only(base: &str) {
     let ids = ids();
@@ -743,6 +788,7 @@ fn model_output_ceilings() {
         ("us.openai.gpt-6.1-terra", 128000),
         ("us.openai.gpt-6.2-astra", 128000),
         ("us.openai.gpt-6.2-sol", 128000),
+        ("global.amazon.ergo-1.0", 131072),
         ("us.openai.gpt-6-sol", 128000),
         ("us.openai.gpt-6-luna", 128000),
         ("openai.gpt-oss-120b-1:0", 16384),

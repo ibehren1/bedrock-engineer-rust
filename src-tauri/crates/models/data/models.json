@@ -653,6 +653,75 @@
       }
     },
     {
+      "baseId": "ergo-1.0",
+      "name": "Amazon Ergo 1.0",
+      "provider": "amazon",
+      "category": "text",
+      "toolUse": true,
+      "maxTokensLimit": 131072,
+      "inferenceProfiles": [
+        {
+          "type": "global",
+          "prefix": "global",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-1",
+            "us-west-2",
+            "ca-central-1",
+            "eu-central-1",
+            "eu-central-2",
+            "eu-north-1",
+            "eu-south-1",
+            "eu-south-2",
+            "eu-west-1",
+            "eu-west-2",
+            "eu-west-3",
+            "ap-northeast-1",
+            "ap-northeast-2",
+            "ap-northeast-3",
+            "ap-south-1",
+            "ap-south-2",
+            "ap-southeast-1",
+            "ap-southeast-2",
+            "ap-southeast-3",
+            "ap-southeast-4",
+            "sa-east-1"
+          ],
+          "displaySuffix": "(Global)"
+        },
+        {
+          "type": "regional-us",
+          "prefix": "us",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-1",
+            "us-west-2"
+          ],
+          "displaySuffix": "(US)"
+        }
+      ],
+      "pricing": {
+        "input": 0.001,
+        "output": 0.003,
+        "cacheRead": 0.00003,
+        "cacheWrite": 0.00125
+      },
+      "pricingRules": {
+        "profileMultiplier": {
+          "us": 1.1
+        }
+      },
+      "cache": {
+        "supported": true,
+        "cacheableFields": [
+          "messages",
+          "system"
+        ]
+      }
+    },
+    {
       "baseId": "nova-pro-v1:0",
       "name": "Amazon Nova Pro",
       "provider": "amazon",
@@ -1830,6 +1899,7 @@
   ],
   "regionOrder": {
     "ap-northeast-1": [
+      "global.amazon.ergo-1.0",
       "apac.amazon.nova-lite-v1:0",
       "apac.amazon.nova-micro-v1:0",
       "apac.amazon.nova-pro-v1:0",
@@ -1851,6 +1921,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-northeast-2": [
+      "global.amazon.ergo-1.0",
       "apac.amazon.nova-lite-v1:0",
       "apac.amazon.nova-micro-v1:0",
       "apac.amazon.nova-pro-v1:0",
@@ -1862,6 +1933,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-northeast-3": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5",
       "global.anthropic.claude-fable-5-1",
       "global.anthropic.claude-fable-5-2",
@@ -1876,6 +1948,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-south-1": [
+      "global.amazon.ergo-1.0",
       "apac.amazon.nova-lite-v1:0",
       "apac.amazon.nova-micro-v1:0",
       "apac.amazon.nova-pro-v1:0",
@@ -1888,6 +1961,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-south-2": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
@@ -1896,6 +1970,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-southeast-1": [
+      "global.amazon.ergo-1.0",
       "apac.amazon.nova-lite-v1:0",
       "apac.amazon.nova-micro-v1:0",
       "apac.amazon.nova-pro-v1:0",
@@ -1909,6 +1984,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-southeast-2": [
+      "global.amazon.ergo-1.0",
       "apac.amazon.nova-lite-v1:0",
       "apac.amazon.nova-micro-v1:0",
       "apac.amazon.nova-pro-v1:0",
@@ -1923,6 +1999,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-southeast-3": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
@@ -1931,6 +2008,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ap-southeast-4": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
@@ -1939,6 +2017,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "ca-central-1": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "us.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
@@ -1951,6 +2030,7 @@
       "us.moonshotai.kimi-k3"
     ],
     "eu-central-1": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-lite-v1:0",
       "eu.amazon.nova-micro-v1:0",
       "eu.amazon.nova-pro-v1:0",
@@ -1970,6 +2050,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-central-2": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "eu.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-haiku-5-5",
@@ -1983,6 +2064,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-north-1": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-lite-v1:0",
       "eu.amazon.nova-micro-v1:0",
       "eu.amazon.nova-pro-v1:0",
@@ -2001,6 +2083,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-south-1": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-lite-v1:0",
       "eu.amazon.nova-micro-v1:0",
       "eu.amazon.nova-pro-v1:0",
@@ -2018,6 +2101,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-south-2": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-lite-v1:0",
       "eu.amazon.nova-micro-v1:0",
       "eu.anthropic.claude-fable-5",
@@ -2034,6 +2118,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-west-1": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-pro-v1:0",
       "eu.anthropic.claude-fable-5",
       "global.anthropic.claude-fable-5",
@@ -2054,6 +2139,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-west-2": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "eu.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-haiku-5-5",
@@ -2068,6 +2154,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "eu-west-3": [
+      "global.amazon.ergo-1.0",
       "eu.amazon.nova-lite-v1:0",
       "eu.amazon.nova-micro-v1:0",
       "eu.amazon.nova-pro-v1:0",
@@ -2085,6 +2172,7 @@
       "global.moonshotai.kimi-k3"
     ],
     "sa-east-1": [
+      "global.amazon.ergo-1.0",
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
@@ -2094,6 +2182,8 @@
       "global.moonshotai.kimi-k3"
     ],
     "us-east-1": [
+      "global.amazon.ergo-1.0",
+      "us.amazon.ergo-1.0",
       "global.amazon.nova-2-lite-v1:0",
       "us.amazon.nova-2-lite-v1:0",
       "us.amazon.nova-lite-v1:0",
@@ -2139,6 +2229,8 @@
       "us.moonshotai.kimi-k3"
     ],
     "us-east-2": [
+      "global.amazon.ergo-1.0",
+      "us.amazon.ergo-1.0",
       "us.amazon.nova-lite-v1:0",
       "us.amazon.nova-micro-v1:0",
       "us.amazon.nova-pro-v1:0",
@@ -2181,6 +2273,8 @@
       "us.moonshotai.kimi-k3"
     ],
     "us-west-1": [
+      "global.amazon.ergo-1.0",
+      "us.amazon.ergo-1.0",
       "us.anthropic.claude-fable-5",
       "global.anthropic.claude-fable-5-2",
       "us.anthropic.claude-fable-5-2",
@@ -2199,6 +2293,8 @@
       "us.moonshotai.kimi-k3"
     ],
     "us-west-2": [
+      "global.amazon.ergo-1.0",
+      "us.amazon.ergo-1.0",
       "global.amazon.nova-2-lite-v1:0",
       "us.amazon.nova-2-lite-v1:0",
       "us.amazon.nova-lite-v1:0",

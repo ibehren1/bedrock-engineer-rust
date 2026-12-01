@@ -7,6 +7,16 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2026-12-01
+
+- **Amazon Ergo 1.0** is now in the model dropdown, as **(Global)** and **(US)**. It is Amazon's
+  new open-weight model built for agentic coding and long-running professional work. It takes text,
+  holds up to 1 million tokens of context, can return up to 131,072 tokens in one answer, uses tools
+  and supports prompt caching. It costs $1 per million tokens in and $3 out through the global
+  profile; the US profile costs 10% more. The US profile works from US East (N. Virginia, Ohio) and
+  US West (N. California, Oregon); the global profile works from most other regions too. Ergo always
+  reasons before it answers, at its default effort: the app's thinking setting doesn't change it yet.
+
 ### 2026-11-25
 
 - The chat history's heading now stays at the top of the sidebar while you scroll; only the folders

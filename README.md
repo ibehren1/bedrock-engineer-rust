@@ -522,8 +522,8 @@ context pointing at a remote daemon disables that tab and says why; the rest of 
 
 ### Models
 
-- Added Claude Fable 5.2, Fable 5.1, Fable 5, Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5 and Haiku 5.5,
-  Kimi K3, Kimi 2.5, xAI Grok 4.7 and 4.6, and the OpenAI GPT-6.2 (Astra/Sol), GPT-6.1 (Sol/Terra) and
+- Added Amazon Ergo 1.0, Claude Fable 5.2, Fable 5.1, Fable 5, Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5
+  and Haiku 5.5, Kimi K3, Kimi 2.5, xAI Grok 4.7 and 4.6, and the OpenAI GPT-6.2 (Astra/Sol), GPT-6.1 (Sol/Terra) and
   GPT-6 (Astra/Sol/Luna) models, all served through the standard Bedrock Converse API. The Claude 4.x and
   GPT-5.x models are retired: a saved setting that names one moves to its closest current model, and
   usage already recorded with them stays priced.

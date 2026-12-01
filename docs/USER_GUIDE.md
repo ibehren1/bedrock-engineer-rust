@@ -2202,6 +2202,7 @@ Useful when you know what the steps are but not the exact JSON syntax for expres
 | Speed and low cost for simple work                       | **Claude Haiku 5.5** or **Amazon Nova Lite**                 |
 | The cheapest option for background tasks and chat titles | **Amazon Nova Micro**, **Nova Lite** or **Claude Haiku 5.5** |
 | A very large context window for huge documents           | **Claude Fable 5.2** (1M tokens) or **Grok 4.7** (500K)      |
+| Low-cost agentic coding with a huge context window       | **Amazon Ergo 1.0** (1M tokens, $1/$3 per 1M)                |
 | OpenAI's most capable model, cost no object              | **GPT-6.2 Astra** (newest; priced for now like GPT-6 Astra)  |
 | OpenAI's previous flagship                               | **GPT-6 Astra** (1.05M tokens, $11/$55 per 1M)               |
 | OpenAI's newest mid-tier model for coding and agents     | **GPT-6.2 Sol** (priced for now like GPT-6.1 Sol)            |
@@ -2220,7 +2221,7 @@ Which of these you see depends on your region and your **Visible Models** allowl
 **Anthropic (Claude):** Haiku 5.5, Sonnet 5, Sonnet 5.5, Opus 5, Opus 5.5, Fable 5, Fable 5.1,
 Fable 5.2
 
-**Amazon (Nova):** Nova Micro, Nova Lite, Nova 2 Lite, Nova Pro
+**Amazon:** Ergo 1.0, Nova Micro, Nova Lite, Nova 2 Lite, Nova Pro
 
 **OpenAI:** GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna, GPT-OSS 20B, GPT-OSS 120B
 

@@ -264,7 +264,7 @@ fn log_empty_text_fields(messages: &[Value]) {
 ///    `temperature = 1`, no `topP`;
 /// 6. OpenAI GPT-6 and xAI Grok: no sampling fields, `reasoning.effort` from the budget;
 /// 7. Kimi K3 and the Claude models that deprecated sampling (Claude 5 family): no sampling
-///    fields;
+///    fields; Amazon Ergo: no sampling fields;
 /// 8. Amazon Nova: `inferenceConfig.topK = 1`, `topP = temperature = 1`, sequential tool hint in
 ///    the system prompt;
 /// 9. guardrail: request override, else the stored guardrail when enabled.
@@ -388,6 +388,12 @@ pub fn prepare_request(
     }
 
     if is_kimi_k3 || rejects_sampling_params(model_id) {
+        inference.temperature = None;
+        inference.top_p = None;
+    }
+
+    // Bedrock rejects `temperature` and `topP` for Amazon Ergo.
+    if model_id.contains("amazon.ergo") {
         inference.temperature = None;
         inference.top_p = None;
     }
@@ -773,6 +779,17 @@ mod tests {
         assert_eq!(p.inference_config.temperature, None);
         assert_eq!(p.inference_config.top_p, None);
         assert_eq!(p.inference_config.max_tokens, Some(4096));
+    }
+
+    #[test]
+    fn ergo_drops_sampling() {
+        for model in ["global.amazon.ergo-1.0", "us.amazon.ergo-1.0"] {
+            let p = prepare_request(&req(model), &settings(None), &NoInfo);
+            assert_eq!(p.inference_config.temperature, None, "{model}");
+            assert_eq!(p.inference_config.top_p, None, "{model}");
+            assert_eq!(p.inference_config.max_tokens, Some(4096), "{model}");
+            assert_eq!(p.additional_model_request_fields, None, "{model}");
+        }
     }
 
     #[test]
