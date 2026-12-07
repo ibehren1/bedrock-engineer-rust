@@ -15040,7 +15040,7 @@ THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRE
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## dompurify 3.4.17
+## dompurify 3.5.1
 
 License: (MPL-2.0 OR Apache-2.0)  
 Source: git://github.com/cure53/DOMPurify.git
@@ -24152,7 +24152,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## terser 5.51.2
+## terser 5.51.4
 
 License: BSD-2-Clause  
 Source: https://github.com/terser/terser

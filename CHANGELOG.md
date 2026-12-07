@@ -7,6 +7,18 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2026-12-07
+
+- Security updates: DOMPurify, which cleans the HTML in Mermaid diagrams and the code editor, is
+  updated for two reported ways to slip template expressions past it. Build and development tools
+  (cross-spawn, glob, minimatch, terser) are updated for their reported advisories too; those aren't
+  part of the installed app. The glib alert on the Linux window toolkit stays open, as Tauri's
+  latest release still requires the affected version.
+- Security updates: the spreadsheet reader used when adding .xls, .xlsx, .xlsb and .ods files to a
+  knowledge base is updated so a crafted file can no longer crash the app or exhaust its memory, and
+  the JSON library is updated for a deeply nested input that could overflow the stack and a gap in
+  its validation.
+
 ### 2026-12-01
 
 - **Amazon Ergo 1.0** is now in the model dropdown, as **(Global)** and **(US)**. It is Amazon's

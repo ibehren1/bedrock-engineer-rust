@@ -1167,12 +1167,6 @@
           "markdownDescription": "Enables the knowledge_cancel_job command without any pre-configured scope."
         },
         {
-          "description": "Enables the knowledge_copy_agent command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-knowledge-copy-agent",
-          "markdownDescription": "Enables the knowledge_copy_agent command without any pre-configured scope."
-        },
-        {
           "description": "Enables the knowledge_create command without any pre-configured scope.",
           "type": "string",
           "const": "allow-knowledge-create",
@@ -1183,12 +1177,6 @@
           "type": "string",
           "const": "allow-knowledge-delete",
           "markdownDescription": "Enables the knowledge_delete command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the knowledge_delete_agent command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-knowledge-delete-agent",
-          "markdownDescription": "Enables the knowledge_delete_agent command without any pre-configured scope."
         },
         {
           "description": "Enables the knowledge_delete_local_model command without any pre-configured scope.",
@@ -1255,12 +1243,6 @@
           "type": "string",
           "const": "allow-knowledge-pick-folder",
           "markdownDescription": "Enables the knowledge_pick_folder command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the knowledge_purge_orphans command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-knowledge-purge-orphans",
-          "markdownDescription": "Enables the knowledge_purge_orphans command without any pre-configured scope."
         },
         {
           "description": "Enables the knowledge_rebuild command without any pre-configured scope.",
@@ -2541,12 +2523,6 @@
           "markdownDescription": "Denies the knowledge_cancel_job command without any pre-configured scope."
         },
         {
-          "description": "Denies the knowledge_copy_agent command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-knowledge-copy-agent",
-          "markdownDescription": "Denies the knowledge_copy_agent command without any pre-configured scope."
-        },
-        {
           "description": "Denies the knowledge_create command without any pre-configured scope.",
           "type": "string",
           "const": "deny-knowledge-create",
@@ -2557,12 +2533,6 @@
           "type": "string",
           "const": "deny-knowledge-delete",
           "markdownDescription": "Denies the knowledge_delete command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the knowledge_delete_agent command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-knowledge-delete-agent",
-          "markdownDescription": "Denies the knowledge_delete_agent command without any pre-configured scope."
         },
         {
           "description": "Denies the knowledge_delete_local_model command without any pre-configured scope.",
@@ -2629,12 +2599,6 @@
           "type": "string",
           "const": "deny-knowledge-pick-folder",
           "markdownDescription": "Denies the knowledge_pick_folder command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the knowledge_purge_orphans command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-knowledge-purge-orphans",
-          "markdownDescription": "Denies the knowledge_purge_orphans command without any pre-configured scope."
         },
         {
           "description": "Denies the knowledge_rebuild command without any pre-configured scope.",

@@ -1,7 +1,7 @@
 {
   "name": "bedrock-engineer",
   "productName": "Bedrock Engineer",
-  "version": "2026.1201.2",
+  "version": "2026.1207.2",
   "browserslist": [
     "chrome >= 105",
     "safari >= 15"
@@ -93,7 +93,7 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "dompurify": "^3.4.16",
+    "dompurify": "^3.5.0",
     "brace-expansion@1": "^1.1.21",
     "brace-expansion@2": "^2.1.7",
     "browserslist": "^4.28.8",
@@ -111,8 +111,9 @@
       }
     },
     "deepmerge-ts": "^8.0.2",
-    "glob@>=9 <14.0.2": "^14.0.5",
-    "minimatch@>=7 <11.0.1": "^11.0.8"
+    "glob@>=9 <14.0.6": "^14.0.6",
+    "minimatch@>=7 <11.0.10": "^11.0.10",
+    "cross-spawn@7": "^7.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
