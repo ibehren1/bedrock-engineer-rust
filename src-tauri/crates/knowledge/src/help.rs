@@ -38,7 +38,10 @@ const SOURCE_ID: &str = "user-guide";
 const TITLE: &str = "Bedrock Engineer user guide";
 
 pub fn guide_hash(guide: &str) -> String {
-    format!("{:x}", Sha256::digest(guide.as_bytes()))
+    Sha256::digest(guide.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 pub fn embedding_spec() -> EmbeddingSpec {

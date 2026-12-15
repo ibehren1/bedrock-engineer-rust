@@ -4,12 +4,9 @@
  * process, so the same library, options and post-processing run here in the renderer and only
  * the finished bytes go to Rust to be written (`save_chat_to_docx`). The output is identical.
  *
- * html-to-docx is a Node bundle: its Node built-in imports resolve to `./nodeShims` (Vite
- * aliases in `vite.tauri.config.ts`), and it reads the free globals `global` and `Buffer`, which
- * are installed only for the duration of a conversion (see {@link withNodeGlobals}). Load this
- * module with a dynamic `import()` so the library stays out of the startup bundle.
+ * html-to-docx 2 has a browser build, so it needs no Node shims or globals. Load this module
+ * with a dynamic `import()` so the library stays out of the startup bundle.
  */
-import { Buffer } from 'buffer'
 import { postProcessDocx } from './postProcessDocx'
 
 /** 1 inch in TWIP (1/1440 inch), the unit html-to-docx takes for page margins. */
@@ -45,10 +42,10 @@ const BASE64_DATA_URL_RE = /^data:[^,;]*(?:;[^,;]*)*;base64,(.*)$/is
 
 /**
  * The decoded payload starts with a PNG, JPEG, GIF, WebP or BMP signature. These are the
- * formats the image-size copy bundled in html-to-docx recognizes on its first-byte fast path,
- * so it never reaches its ICNS or HEIF parsers, which can loop forever on malformed input
- * (image-size ≤ 2.0.2 advisories; the copy is inlined in html-to-docx's bundle, so it can't
- * be upgraded).
+ * formats image-size (which html-to-docx uses to size images) recognizes on its first-byte fast
+ * path, so it never reaches its ICNS or HEIF parsers, which looped forever on malformed input
+ * in image-size ≤ 2.0.2. The package override keeps image-size past that, and this filter stays
+ * as defense in depth: the chat export only inlines images in these formats anyway.
  */
 function isSafeImagePayload(base64: string): boolean {
   let head: string
@@ -81,62 +78,37 @@ export function dropUnsafeImages(html: string): string {
 }
 
 /**
- * Run `fn` with `globalThis.global` and `globalThis.Buffer` defined, as html-to-docx expects,
- * then remove whichever of them were missing before, so the rest of the renderer never sees a
- * Node-like environment (some libraries switch code paths when `Buffer` exists).
- */
-async function withNodeGlobals<T>(fn: () => Promise<T>): Promise<T> {
-  const g = globalThis as any
-  const added: string[] = []
-  if (!('global' in g)) {
-    g.global = globalThis
-    added.push('global')
-  }
-  if (!('Buffer' in g)) {
-    g.Buffer = Buffer
-    added.push('Buffer')
-  }
-  try {
-    return await fn()
-  } finally {
-    for (const key of added) delete g[key]
-  }
-}
-
-/**
  * Convert the export HTML body (from `buildChatHtml`) to docx bytes: the same html-to-docx
  * options as the Electron main process, then {@link postProcessDocx}. Post-processing is
  * best-effort — if it fails, the untouched (still valid) document is returned.
  */
 export async function convertChatHtmlToDocx(html: string): Promise<Uint8Array> {
-  return withNodeGlobals(async () => {
-    // Loaded on first use: html-to-docx is large and only the Word export needs it.
-    // eslint-disable-next-line no-restricted-syntax
-    const { default: HTMLtoDOCX } = await import('html-to-docx')
+  // Loaded on first use: html-to-docx is large and only the Word export needs it.
+  // eslint-disable-next-line no-restricted-syntax
+  const { default: HTMLtoDOCX } = await import('html-to-docx')
 
-    // 自己完結した HTML（インライン画像付き）を docx に変換する
-    const document = `<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body>${dropUnsafeImages(html)}</body></html>`
-    const generated = await HTMLtoDOCX(document, null, {
-      font: DOCX_FONT,
-      fontSize: DOCX_BODY_FONT_SIZE_HIP,
-      complexScriptFontSize: DOCX_BODY_FONT_SIZE_HIP,
-      margins: DOCX_MARGINS,
-      table: { row: { cantSplit: true } },
-      footer: false,
-      pageNumber: false
-    })
-    const bytes = await toUint8Array(generated)
-
-    // Apply the tweaks html-to-docx offers no options for: tighter message-separator rules
-    // and the heading sizes. Best-effort — if anything fails, fall back to the untouched,
-    // still-valid document.
-    try {
-      return await postProcessDocx(bytes)
-    } catch (error) {
-      console.warn('Failed to post-process docx; using untouched document', error)
-      return bytes
-    }
+  // 自己完結した HTML（インライン画像付き）を docx に変換する
+  const document = `<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body>${dropUnsafeImages(html)}</body></html>`
+  const generated = await HTMLtoDOCX(document, null, {
+    font: DOCX_FONT,
+    fontSize: DOCX_BODY_FONT_SIZE_HIP,
+    complexScriptFontSize: DOCX_BODY_FONT_SIZE_HIP,
+    margins: DOCX_MARGINS,
+    table: { row: { cantSplit: true } },
+    footer: false,
+    pageNumber: false
   })
+  const bytes = await toUint8Array(generated)
+
+  // Apply the tweaks html-to-docx offers no options for: tighter message-separator rules
+  // and the heading sizes. Best-effort — if anything fails, fall back to the untouched,
+  // still-valid document.
+  try {
+    return await postProcessDocx(bytes)
+  } catch (error) {
+    console.warn('Failed to post-process docx; using untouched document', error)
+    return bytes
+  }
 }
 
 async function toUint8Array(data: ArrayBuffer | Uint8Array | Blob): Promise<Uint8Array> {

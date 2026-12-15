@@ -21,28 +21,28 @@ tools = { path = "../tools" }
 mcp = { path = "../mcp" }
 rusqlite.workspace = true
 sqlite-vec = "=0.1.9"
-rmcp = { version = "=3.9.0", default-features = false, features = ["server"] }
-tokio = { version = "=1.54.1", features = ["sync", "rt", "macros", "time", "fs", "io-util"] }
+rmcp = { version = "=3.15.0", default-features = false, features = ["server"] }
+tokio = { version = "=1.54.2", features = ["sync", "rt", "macros", "time", "fs", "io-util"] }
 tokio-util = "=0.7.20"
 async-trait = "=0.1.92"
 futures-util = "=0.3.34"
 reqwest = { version = "=0.13.5", features = ["stream"] }
 url = "=2.5.9"
-dom_smoothie = "=0.18.2"
-dom_query = "=0.28.0"
+dom_smoothie = "=0.20.0"
+dom_query = "=0.30.0"
 texting_robots = "=0.2.2"
 calamine = { version = "=0.40.0", default-features = false }
-zip = { version = "=9.2.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 quick-xml = "=0.42.0"
-sha2 = "=0.10.9"
-uuid = { version = "=1.28.0", features = ["v4"] }
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std"] }
-tracing = "=0.1.44"
+sha2 = "=0.11.3"
+uuid = { version = "=1.29.3", features = ["v4"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
+tracing = "=0.1.45"
 dirs.workspace = true
 candle-core = { version = "=0.11.1", optional = true }
 candle-nn = { version = "=0.11.1", optional = true }
 candle-transformers = { version = "=0.11.1", optional = true }
-tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"], optional = true }
+tokenizers = { version = "=1.0.0", default-features = false, features = ["unigram", "normalizers", "convert", "parallelism", "regex"], optional = true }
 
 [[bin]]
 # Builds docs/help-kb.db (the user guide's shipped knowledge base); see src/bin/build_help_kb.rs.
@@ -52,4 +52,4 @@ required-features = ["local-embeddings"]
 
 [dev-dependencies]
 tempfile.workspace = true
-tokio = { version = "=1.54.1", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "fs", "io-util", "net"] }
+tokio = { version = "=1.54.2", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "fs", "io-util", "net"] }

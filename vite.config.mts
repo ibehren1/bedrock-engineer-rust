@@ -13,18 +13,6 @@ import { extractComponentImports } from 'flowbite-react/cli/utils/extract-compon
 // Single source of truth for the application display name: package.json productName.
 const appName: string = JSON.parse(readFileSync(resolve('package.json'), 'utf-8')).productName
 
-/** Node built-in → browser stand-in module (html-to-docx and its dependencies import these). */
-function nodeShimAliases(dir: string): { find: RegExp; replacement: string }[] {
-  return [
-    { find: /^events$/, replacement: resolve(dir, 'events.ts') },
-    { find: /^stream$/, replacement: resolve(dir, 'stream.ts') },
-    { find: /^util$/, replacement: resolve(dir, 'util.ts') },
-    { find: /^crypto$/, replacement: resolve(dir, 'crypto.ts') },
-    { find: /^url$/, replacement: resolve(dir, 'url.ts') },
-    { find: /^(fs|path|http|https|zlib)$/, replacement: resolve(dir, 'unavailable.ts') }
-  ]
-}
-
 /**
  * Dependencies that fetch the global object with `eval` / `new Function`, which the app's
  * Content-Security-Policy (script-src without 'unsafe-eval', src-tauri/app/tauri.conf.json)
@@ -156,10 +144,7 @@ export default defineConfig({
     alias: [
       { find: '@renderer', replacement: resolve('src/renderer/src') },
       { find: '@', replacement: resolve('src') },
-      { find: '@common', replacement: resolve('src/common') },
-      // The Word export runs html-to-docx (a Node bundle) in the renderer; its Node built-in
-      // imports resolve to browser stand-ins (src/renderer/src/lib/docx/htmlToDocx.ts).
-      ...nodeShimAliases(resolve('src/renderer/src/lib/docx/nodeShims'))
+      { find: '@common', replacement: resolve('src/common') }
     ]
   },
   plugins: [

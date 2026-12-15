@@ -28,11 +28,11 @@ authors = ["Isaac Behrens <ibehr@amazon.com>"]
 
 [workspace.dependencies]
 # devtools: View > Toggle Developer Tools works in release builds, as it did in Electron.
-tauri = { version = "=2.12.4", features = ["devtools"] }
-tauri-build = { version = "=2.7.3", features = [] }
-serde = { version = "=1.0.229", features = ["derive"] }
+tauri = { version = "=2.13.1", features = ["devtools"] }
+tauri-build = { version = "=2.8.1", features = [] }
+serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["preserve_order"] }
 thiserror = "=2.0.21"
 tempfile = "=3.27.0"
-dirs = "=6.0.0"
-rusqlite = { version = "=0.41.1", features = ["bundled"] }
+dirs = "=7.0.0"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }

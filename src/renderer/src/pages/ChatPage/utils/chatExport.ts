@@ -75,7 +75,7 @@ export async function buildChatSections(
   const pushImage = async (dataUrl: string, prefix: 'diagram' | 'image'): Promise<string> => {
     const isDiagram = prefix === 'diagram'
     const scale = isDiagram ? diagramScale : 1
-    const resized = scale === 1 ? dataUrl : (await scalePngDataUrl(dataUrl, scale)) ?? dataUrl
+    const resized = scale === 1 ? dataUrl : ((await scalePngDataUrl(dataUrl, scale)) ?? dataUrl)
     const base64 = stripDataUrlPrefix(resized)
     if (!base64) return ''
     const filename = isDiagram ? `diagram-${++diagramCount}.png` : `image-${++imageCount}.png`

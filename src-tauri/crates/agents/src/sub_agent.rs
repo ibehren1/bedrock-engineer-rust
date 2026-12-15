@@ -164,7 +164,7 @@ impl SubAgentRunner {
     /// Reserve a concurrency slot; returns the number of delegations active before this one.
     fn acquire_slot(&self) -> Result<usize> {
         self.active
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
                 (n < SUB_AGENT_MAX_CONCURRENT).then_some(n + 1)
             })
             .map_err(|_| {

@@ -3,6 +3,7 @@ import Markdown, { Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
+import { escapeCurrencyDollars } from '@renderer/components/Markdown/dollarSigns'
 import { HtmlBlock } from './HtmlBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { DrawIOBlock } from './DrawIOBlock'
@@ -132,7 +133,7 @@ export const CodeRenderer: React.FC<CodeRendererProps> = ({ text = '', className
           rehypePlugins={[rehypeKatex]}
           components={components}
         >
-          {text}
+          {escapeCurrencyDollars(text)}
         </Markdown>
       </div>
     </div>

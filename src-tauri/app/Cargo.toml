@@ -25,8 +25,8 @@ models = { path = "../crates/models" }
 tools = { path = "../crates/tools" }
 agents = { path = "../crates/agents" }
 mcp = { path = "../crates/mcp" }
-sha2 = "=0.10.9"
-uuid = { version = "=1.28.0", features = ["v4"] }
+sha2 = "=0.11.3"
+uuid = { version = "=1.29.3", features = ["v4"] }
 attachments = { path = "../crates/attachments" }
 docker = { path = "../crates/docker" }
 background = { path = "../crates/background" }
@@ -35,24 +35,24 @@ workspace_files = { path = "../crates/workspace_files" }
 local_terminal = { path = "../crates/local_terminal" }
 knowledge = { path = "../crates/knowledge" }
 usage = { path = "../crates/usage" }
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std"] }
-tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "time", "process"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
+tokio = { version = "=1.54.2", features = ["rt", "sync", "macros", "time", "process"] }
 reqwest = "=0.13.5"
 async-trait = "=0.1.92"
-tauri-plugin-notification = "=2.7.0"
-tauri-plugin-dialog = "=2.8.3"
-tauri-plugin-opener = "=2.7.2"
-tauri-plugin-single-instance = "=2.5.4"
-tauri-plugin-updater = { version = "=2.14.0", default-features = false, features = ["rustls-tls", "system-proxy"] }
-aws-sdk-s3 = { version = "=1.152.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
-anyhow = "=1.0.104"
-base64 = "=0.22.1"
+tauri-plugin-notification = "=2.8.1"
+tauri-plugin-dialog = "=2.9.0"
+tauri-plugin-opener = "=2.7.3"
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-updater = { version = "=2.14.1", default-features = false, features = ["rustls-tls", "system-proxy"] }
+aws-sdk-s3 = { version = "=1.166.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
+anyhow = "=1.0.105"
+base64 = "=0.23.1"
 percent-encoding = "=2.3.2"
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "=0.6.5"
-mac-notification-sys = "=0.6.15"
+mac-notification-sys = "=0.6.16"
 # PDF export (src/pdf/macos.rs): NSPrintOperation on the WKWebView.
 objc2-foundation = { version = "=0.3.2", features = ["NSString", "NSURL", "NSGeometry", "NSDictionary"] }
 objc2-app-kit = { version = "=0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder", "NSApplication"] }
@@ -65,11 +65,11 @@ windows = "=0.62.2"
 
 # PDF export (src/pdf/linux.rs): WebKitGTK PrintOperation.
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "=0.18.2"
-webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
+gtk = "=0.19.0"
+webkit2gtk = { version = "=3.1.0", features = ["v2_38"] }
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-notify-rust = "=4.18.2"
+notify-rust = "=4.19.0"
 
 [dev-dependencies]
 tempfile.workspace = true

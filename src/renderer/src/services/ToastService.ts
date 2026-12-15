@@ -5,12 +5,7 @@ export type ToastType = 'success' | 'error' | 'loading' | 'info'
 export interface ToastOptions {
   duration?: number
   position?:
-    | 'top-left'
-    | 'top-center'
-    | 'top-right'
-    | 'bottom-left'
-    | 'bottom-center'
-    | 'bottom-right'
+    'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
   style?: React.CSSProperties
   className?: string
   icon?: string | React.ReactElement

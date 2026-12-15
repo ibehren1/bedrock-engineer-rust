@@ -16,8 +16,8 @@ export const Avatar: React.FC<{ role?: ConversationRole; modelId?: string }> = (
   // 現在のリージョンで見える一覧を優先し、無ければ全モデルカタログ、最後はID文字列に
   // フォールバックする（過去のセッションで使われた未収載モデルにも対応するため）。
   const model = modelId
-    ? availableModels.find((m) => m.modelId === modelId) ??
-      allModels.find((m) => m.modelId === modelId)
+    ? (availableModels.find((m) => m.modelId === modelId) ??
+      allModels.find((m) => m.modelId === modelId))
     : undefined
   const modelName = model?.modelName ?? modelId
 

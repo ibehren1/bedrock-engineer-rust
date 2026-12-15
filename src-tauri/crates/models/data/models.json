@@ -958,6 +958,58 @@
       }
     },
     {
+      "baseId": "gpt-6.3-astra",
+      "name": "GPT-6.3 Astra",
+      "provider": "openai",
+      "category": "text",
+      "toolUse": true,
+      "maxTokensLimit": 128000,
+      "supportsThinking": true,
+      "supportedThinkingTypes": [
+        "enabled"
+      ],
+      "inferenceProfiles": [
+        {
+          "type": "global",
+          "prefix": "global",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-2"
+          ],
+          "displaySuffix": "(Global)"
+        },
+        {
+          "type": "regional-us",
+          "prefix": "us",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-2"
+          ],
+          "displaySuffix": "(US)"
+        }
+      ],
+      "pricing": {
+        "input": 0.01,
+        "output": 0.05,
+        "cacheRead": 0.001,
+        "cacheWrite": 0.0125
+      },
+      "pricingRules": {
+        "profileMultiplier": {
+          "us": 1.1
+        },
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 2,
+          "output": 1.5,
+          "cacheRead": 2,
+          "cacheWrite": 2
+        }
+      }
+    },
+    {
       "baseId": "gpt-6.2-astra",
       "name": "GPT-6.2 Astra",
       "provider": "openai",
@@ -2220,6 +2272,8 @@
       "us.openai.gpt-6.2-astra",
       "global.openai.gpt-6.2-sol",
       "us.openai.gpt-6.2-sol",
+      "global.openai.gpt-6.3-astra",
+      "us.openai.gpt-6.3-astra",
       "global.xai.grok-4.6",
       "us.xai.grok-4.6",
       "global.xai.grok-4.7",
@@ -2264,6 +2318,8 @@
       "us.openai.gpt-6.2-astra",
       "global.openai.gpt-6.2-sol",
       "us.openai.gpt-6.2-sol",
+      "global.openai.gpt-6.3-astra",
+      "us.openai.gpt-6.3-astra",
       "global.xai.grok-4.6",
       "us.xai.grok-4.6",
       "global.xai.grok-4.7",
@@ -2330,6 +2386,8 @@
       "us.openai.gpt-6.2-astra",
       "global.openai.gpt-6.2-sol",
       "us.openai.gpt-6.2-sol",
+      "global.openai.gpt-6.3-astra",
+      "us.openai.gpt-6.3-astra",
       "openai.gpt-oss-120b-1:0",
       "openai.gpt-oss-20b-1:0",
       "global.xai.grok-4.6",

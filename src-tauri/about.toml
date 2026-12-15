@@ -43,7 +43,7 @@ private = { ignore = true }
 # and a pointer to the (crates.io) source ship with the app, which notices/rust.md does. It is
 # accepted per crate, not globally, so any NEW MPL dependency still fails the gate for review.
 # cssparser / cssparser-macros / dtoa-short / selectors come in through tauri-utils (HTML/CSS
-# handling), option-ext through dirs.
+# handling), option-ext through dirs, colored through tokenizers (ptr_hash).
 [cssparser]
 accepted = ["MPL-2.0"]
 
@@ -58,3 +58,12 @@ accepted = ["MPL-2.0"]
 
 [option-ext]
 accepted = ["MPL-2.0"]
+
+[colored]
+accepted = ["MPL-2.0"]
+
+# BlueOak-1.0.0 is a permissive license (OSI-approved, MIT-like, with a patent grant). Accepted
+# per crate so another BlueOak dependency still stops for review. minicbor comes in through
+# aws-smithy-cbor, which the Translate SDK uses for its RPC v2 CBOR protocol.
+[minicbor]
+accepted = ["BlueOak-1.0.0"]

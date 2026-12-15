@@ -10,12 +10,12 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 serde_norway = "=0.9.42"
-regex = "=1.13.1"
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std"] }
-tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "fmt", "registry", "ansi"] }
-tracing-appender = "=0.2.5"
-indexmap = { version = "=2.14.2", features = ["serde"] }
+regex = "=1.13.2"
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["std", "fmt", "registry", "ansi"] }
+tracing-appender = "=0.2.6"
+indexmap = { version = "=2.15.0", features = ["serde"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "=0.2.191"

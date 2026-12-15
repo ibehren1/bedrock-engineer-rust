@@ -9,8 +9,8 @@ authors.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std"] }
-tracing = "=0.1.44"
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
+tracing = "=0.1.45"
 common = { path = "../common" }
 
 [dev-dependencies]

@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type ActivityOutcome =
-  | 'running'
-  | 'completed'
-  | 'requires-input'
-  | 'detached'
-  | 'timeout'
-  | 'failed'
+  'running' | 'completed' | 'requires-input' | 'detached' | 'timeout' | 'failed'
 
 export interface SandboxActivityEntry {
   id: string

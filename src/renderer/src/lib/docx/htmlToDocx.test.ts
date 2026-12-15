@@ -8,6 +8,29 @@ const MESSAGE_RULE =
   '<td style="border:none;border-bottom:1px solid #cccccc"></td>' +
   '</tr></tbody></table>'
 
+/**
+ * html-to-docx emits run formatting only for `attributes.constructor === Object` and copies
+ * attributes with `structuredClone`. Jest's global `structuredClone` returns objects from Node's
+ * main realm, not the test sandbox's, so every format would be dropped here (never in the app's
+ * webview, which has one realm). Clone within the sandbox instead.
+ */
+function sameRealmClone<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(sameRealmClone) as T
+  if (value instanceof Date) return new Date(value.getTime()) as T
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sameRealmClone(v)])) as T
+  }
+  return value
+}
+
+const realStructuredClone = globalThis.structuredClone
+beforeAll(() => {
+  globalThis.structuredClone = sameRealmClone as typeof structuredClone
+})
+afterAll(() => {
+  globalThis.structuredClone = realStructuredClone
+})
+
 async function part(docx: Uint8Array, name: string): Promise<string> {
   const zip = await JSZip.loadAsync(docx)
   return zip.file(name)!.async('string')
@@ -16,8 +39,10 @@ async function part(docx: Uint8Array, name: string): Promise<string> {
 describe('convertChatHtmlToDocx', () => {
   it('produces a post-processed Word document', async () => {
     const docx = await convertChatHtmlToDocx(
-      `<h1>Title</h1><h2>User</h2><p>Hello</p>${MESSAGE_RULE}<h2>Assistant</h2>` +
-        '<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>'
+      `<h1>Title</h1><h2>User</h2><p>Hello <strong>there</strong></p>${MESSAGE_RULE}<h2>Assistant</h2>` +
+        // Two adjacent tables: html-to-docx keeps a paragraph between them so they don't merge.
+        '<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>' +
+        '<table><tbody><tr><td>c</td></tr></tbody></table>'
     )
     // A zip (docx) container.
     expect(Array.from(docx.subarray(0, 2))).toEqual([0x50, 0x4b])
@@ -29,10 +54,15 @@ describe('convertChatHtmlToDocx', () => {
     const document = await part(docx, 'word/document.xml')
     // Body font and size from the html-to-docx options.
     expect(await part(docx, 'word/styles.xml')).toContain('Calibri')
-    // The rule table's cell paragraph is collapsed; content table cells are compacted.
+    // The rule table's cell paragraph is collapsed; content table cells are compacted, and the
+    // paragraph between the two tables shrinks to a 6pt spacer.
     expect(document).toContain('w:line="1" w:lineRule="exact"')
     expect(document).toContain('<w:top w:type="dxa" w:w="20"/>')
     expect(document).toContain('w:line="120" w:lineRule="exact"')
+    // Inline formatting survives, with the space before it.
+    expect(document.replace(/>\n\s*</g, '><')).toMatch(
+      /<w:t xml:space="preserve">Hello <\/w:t><\/w:r><w:r><w:rPr><w:b\/><\/w:rPr><w:t xml:space="preserve">there</
+    )
   })
 
   it('leaves no Node globals behind', async () => {
@@ -78,6 +108,11 @@ describe('docx post-processing', () => {
         '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="1" w:lineRule="exact"/></w:pPr></w:p></w:tbl>'
     )
     expect(tightenMessageRules(content + spacer)).toBe(content + spacer)
+    // A rule table, then a heading, then content tables: only a spacer right after the rule goes.
+    const heading = '<w:p><w:r><w:t>Assistant</w:t></w:r></w:p>'
+    expect(tightenMessageRules(rule + heading + content + spacer + content)).toBe(
+      tightenMessageRules(rule) + heading + content + spacer + content
+    )
   })
 })
 

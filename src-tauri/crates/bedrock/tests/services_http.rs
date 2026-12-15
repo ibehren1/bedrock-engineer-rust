@@ -65,7 +65,11 @@ impl SdkConfigSource for Fake {
             let body = req
                 .body()
                 .bytes()
-                .map(|b| serde_json::from_slice(b).unwrap_or(Value::Null))
+                .map(|b| {
+                    serde_json::from_slice(b)
+                        .or_else(|_| ciborium::from_reader::<Value, _>(b))
+                        .unwrap_or(Value::Null)
+                })
                 .unwrap_or(Value::Null);
             requests.lock().unwrap().push(Recorded {
                 method: req.method().to_string(),
@@ -114,6 +118,29 @@ fn json_response(status: u16, headers: &[(&str, &str)], body: Value) -> http::Re
     }
     b.body(SdkBody::from(serde_json::to_vec(&body).unwrap()))
         .unwrap()
+}
+
+/// A Smithy RPC v2 CBOR response (the protocol aws-sdk-translate speaks).
+fn cbor_response(status: u16, headers: &[(&str, &str)], body: Value) -> http::Response<SdkBody> {
+    let mut b = http::Response::builder()
+        .status(status)
+        .header("content-type", "application/cbor")
+        .header("smithy-protocol", "rpc-v2-cbor");
+    for (k, v) in headers {
+        b = b.header(*k, *v);
+    }
+    let mut bytes = Vec::new();
+    ciborium::into_writer(&body, &mut bytes).unwrap();
+    b.body(SdkBody::from(bytes)).unwrap()
+}
+
+/// An RPC v2 CBOR error: the error type travels in the body's `__type`.
+fn cbor_error_response(status: u16, error_type: &str, message: &str) -> http::Response<SdkBody> {
+    cbor_response(
+        status,
+        &[("x-amzn-requestid", "err-1")],
+        json!({ "__type": error_type, "message": message }),
+    )
 }
 
 fn error_response(status: u16, error_type: &str, message: &str) -> http::Response<SdkBody> {
@@ -604,7 +631,7 @@ async fn invoke_flow_session_context_error_becomes_session_error() {
 
 #[tokio::test]
 async fn translate_text_request_result_and_cache() {
-    let fake = Fake::new(vec![json_response(
+    let fake = Fake::new(vec![cbor_response(
         200,
         &[],
         json!({
@@ -633,9 +660,10 @@ async fn translate_text_request_result_and_cache() {
     );
     let r = &fake.requests()[0];
     assert_eq!(
-        r.header("x-amz-target"),
-        Some("AWSShineFrontendService_20170701.TranslateText")
+        r.uri,
+        "https://translate.us-west-2.amazonaws.com/service/AWSShineFrontendService_20170701/operation/TranslateText"
     );
+    assert_eq!(r.header("smithy-protocol"), Some("rpc-v2-cbor"));
     assert_eq!(
         r.body,
         json!({
@@ -663,7 +691,7 @@ async fn translate_text_request_result_and_cache() {
 
 #[tokio::test]
 async fn translate_validation_and_errors() {
-    let fake = Fake::new(vec![error_response(
+    let fake = Fake::new(vec![cbor_error_response(
         400,
         "UnsupportedLanguagePairException",
         "en to xx unsupported",
@@ -704,7 +732,7 @@ async fn translate_validation_and_errors() {
 #[tokio::test]
 async fn translate_batch_keeps_successes_in_order() {
     let ok = |t: &str| {
-        json_response(
+        cbor_response(
             200,
             &[],
             json!({ "TranslatedText": t, "SourceLanguageCode": "en", "TargetLanguageCode": "ja" }),
@@ -713,7 +741,7 @@ async fn translate_batch_keeps_successes_in_order() {
     // Futures are polled in order, so requests go out in input order.
     let fake = Fake::new(vec![
         ok("一"),
-        error_response(400, "ValidationException", "bad"),
+        cbor_error_response(400, "ValidationException", "bad"),
         ok("三"),
     ]);
     let svc = TranslateService::new();

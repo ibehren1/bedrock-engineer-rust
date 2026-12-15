@@ -7,6 +7,34 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2026-12-15
+
+- **OpenAI GPT-6.3 Astra** is now in the model dropdown, as **(US)** and **(Global)**, in US East
+  (N. Virginia, Ohio) and US West (Oregon). It is OpenAI's newest Astra model and is priced the same
+  as GPT-6.2 Astra ($10 per million tokens in and $50 out at the **(Global)** rate, 10% more through
+  **(US)**). Like GPT-6.2 Astra it takes text and images, can return up to 128,000 tokens in one
+  answer, uses tools and thinks by effort level.
+- Security update: the CSS selector parser in a development tool's dependencies (css-what) is
+  updated for a deeply nested selector that could exhaust the stack and for selectors that could
+  pass raw CSS delimiters through. It isn't part of the installed app.
+- The app is updated to Tauri 2.13, the framework it runs on, along with its window, dialog,
+  notification and updater parts, the AWS SDKs, the MCP client and the other libraries it's built
+  from. On Linux this moves the window toolkit to a newer GLib, which closes the long-open GLib
+  security alert. The Translate service is now called over AWS's newer, more compact wire format.
+  The interface's libraries (Vite, Mermaid, Tailwind CSS, the PDF viewer, the code editor, the
+  charts and the icon sets) get their latest minor releases too.
+- **Export to Word** uses a new version of its converter. Exported chats keep the spaces between
+  bold, italic, code and link text (they used to run together), keep italic and inline-code
+  formatting and every paragraph of a list item, and collapse runs of spaces the way the chat
+  shows them. Two tables in a row no longer merge into one.
+- On a computer set to a language other than English or Japanese, the app now shows English
+  instead of the internal names of its labels, and a label missing from the Japanese translation
+  shows in English.
+- Dollar amounts in chat answers no longer turn into math. Text like "$200 in Bedrock vs. a
+  $200/month plan" used to render everything between the two dollar signs as an italic formula
+  with the spaces removed; prices now show as written, and real formulas such as $x^2$ still
+  render as math.
+
 ### 2026-12-07
 
 - Security updates: DOMPurify, which cleans the HTML in Mermaid diagrams and the code editor, is

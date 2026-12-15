@@ -10,6 +10,7 @@ import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css' // `rehype-katex` does not import the CSS for you
 import { rehypeHeadingIds } from './slug'
 import { rehypeSoftBreaks } from './softBreaks'
+import { escapeCurrencyDollars } from './dollarSigns'
 
 type MDProps = {
   children: string | null | undefined
@@ -117,7 +118,7 @@ const MD = (props: MDProps) => {
         rehypePlugins={rehypePlugins}
         components={components}
       >
-        {props.children}
+        {props.children && escapeCurrencyDollars(props.children)}
       </Markdown>
     </div>
   )

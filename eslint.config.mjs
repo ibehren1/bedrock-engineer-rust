@@ -15,7 +15,9 @@ export default tseslint.config(
       'src-tauri/target/**',
       'src-tauri/app/gen/**',
       'notices/**',
-      '.flowbite-react/**'
+      '.flowbite-react/**',
+      // Claude Code's local state, including agent worktrees.
+      '.claude/**'
     ]
   },
   js.configs.recommended,

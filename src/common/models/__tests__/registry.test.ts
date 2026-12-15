@@ -14,6 +14,7 @@ import { PricingCalculator } from '../pricing'
 // resolution, and pricing.
 // GPT-6.1 Sol and GPT-6.1 Terra are covered separately below.
 const OPENAI_GPT_MODELS = [
+  { base: 'gpt-6.3-astra', name: 'GPT-6.3 Astra' },
   { base: 'gpt-6.2-astra', name: 'GPT-6.2 Astra' },
   { base: 'gpt-6.2-sol', name: 'GPT-6.2 Sol' },
   { base: 'gpt-6-astra', name: 'GPT-6 Astra' },
@@ -209,6 +210,37 @@ describe('OpenAI GPT-6.1 Terra registry integration', () => {
     expect(calc.calculateOutputCost(1_000_000)).toBeCloseTo(5, 5)
     expect(calc.calculateCacheReadCost(1_000_000)).toBeCloseTo(0.05, 5)
     expect(calc.calculateCacheWriteCost(1_000_000)).toBeCloseTo(1.25, 5)
+  })
+})
+
+// GPT-6.3 Astra is priced the same as GPT-6.2 Astra, and its base ID sits next
+// to GPT-6.2 Astra's, so config resolution must keep them apart.
+describe('OpenAI GPT-6.3 Astra registry integration', () => {
+  test('resolves to its own config, not GPT-6.2 Astra', () => {
+    expect(getModelConfig('us.openai.gpt-6.3-astra')?.name).toBe('GPT-6.3 Astra')
+    expect(getModelConfig('global.openai.gpt-6.3-astra')?.name).toBe('GPT-6.3 Astra')
+    expect(getModelConfig('us.openai.gpt-6.2-astra')?.name).toBe('GPT-6.2 Astra')
+  })
+
+  test('is offered only in the three US regions', () => {
+    for (const region of ['eu-west-1', 'ap-northeast-1'] as const) {
+      const ids = getModelsForRegion(region).map((m) => m.modelId)
+      expect(ids).not.toContain('us.openai.gpt-6.3-astra')
+    }
+  })
+
+  test('is priced like GPT-6.2 Astra ($10/$50/$1/$12.50 per 1M global, US 10% more)', () => {
+    const global = new PricingCalculator('global.openai.gpt-6.3-astra')
+    expect(global.calculateInputCost(1_000_000)).toBeCloseTo(10, 5)
+    expect(global.calculateOutputCost(1_000_000)).toBeCloseTo(50, 5)
+    expect(global.calculateCacheReadCost(1_000_000)).toBeCloseTo(1, 5)
+    expect(global.calculateCacheWriteCost(1_000_000)).toBeCloseTo(12.5, 5)
+    for (const id of ['us.openai.gpt-6.3-astra', 'global.openai.gpt-6.3-astra']) {
+      const a = new PricingCalculator(id)
+      const b = new PricingCalculator(id.replace('6.3', '6.2'))
+      expect(a.calculateInputCost(1_000_000)).toBeCloseTo(b.calculateInputCost(1_000_000), 5)
+      expect(a.calculateOutputCost(1_000_000)).toBeCloseTo(b.calculateOutputCost(1_000_000), 5)
+    }
   })
 })
 
@@ -643,6 +675,7 @@ describe('model output ceilings', () => {
     ['us.openai.gpt-6.1-sol', 131072],
     ['us.openai.gpt-6.1-terra', 128000],
     ['us.openai.gpt-6.2-astra', 128000],
+    ['us.openai.gpt-6.3-astra', 128000],
     ['us.openai.gpt-6.2-sol', 128000],
     ['global.amazon.ergo-1.0', 131072],
     ['us.openai.gpt-6-sol', 128000],

@@ -38,7 +38,8 @@ fn has(ids: &[impl AsRef<str>], id: &str) -> bool {
 mod openai_gpt {
     use super::*;
 
-    const OPENAI_GPT_MODELS: [(&str, &str); 5] = [
+    const OPENAI_GPT_MODELS: [(&str, &str); 6] = [
+        ("gpt-6.3-astra", "GPT-6.3 Astra"),
         ("gpt-6.2-astra", "GPT-6.2 Astra"),
         ("gpt-6.2-sol", "GPT-6.2 Sol"),
         ("gpt-6-astra", "GPT-6 Astra"),
@@ -277,6 +278,40 @@ mod openai_gpt_6_1_terra {
         assert_close(calc.calculate_output_cost(1_000_000), 5.0);
         assert_close(calc.calculate_cache_read_cost(1_000_000), 0.05);
         assert_close(calc.calculate_cache_write_cost(1_000_000), 1.25);
+    }
+}
+
+/// describe('OpenAI GPT-6.3 Astra registry integration')
+mod openai_gpt_6_3_astra {
+    use super::*;
+
+    #[test]
+    fn resolves_to_its_own_config_not_gpt_6_2_astra() {
+        assert_eq!(name_of("us.openai.gpt-6.3-astra"), Some("GPT-6.3 Astra"));
+        assert_eq!(name_of("global.openai.gpt-6.3-astra"), Some("GPT-6.3 Astra"));
+        assert_eq!(name_of("us.openai.gpt-6.2-astra"), Some("GPT-6.2 Astra"));
+    }
+
+    #[test]
+    fn offered_only_in_the_three_us_regions() {
+        for region in ["eu-west-1", "ap-northeast-1"] {
+            assert!(!has(&region_ids(region), "us.openai.gpt-6.3-astra"), "{region}");
+        }
+    }
+
+    #[test]
+    fn priced_like_gpt_6_2_astra() {
+        let calc = PricingCalculator::new("global.openai.gpt-6.3-astra");
+        assert_close(calc.calculate_input_cost(1_000_000), 10.0);
+        assert_close(calc.calculate_output_cost(1_000_000), 50.0);
+        assert_close(calc.calculate_cache_read_cost(1_000_000), 1.0);
+        assert_close(calc.calculate_cache_write_cost(1_000_000), 12.5);
+        for id in ["us.openai.gpt-6.3-astra", "global.openai.gpt-6.3-astra"] {
+            let a = PricingCalculator::new(id);
+            let b = PricingCalculator::new(&id.replace("6.3", "6.2"));
+            assert_close(a.calculate_input_cost(1_000_000), b.calculate_input_cost(1_000_000));
+            assert_close(a.calculate_output_cost(1_000_000), b.calculate_output_cost(1_000_000));
+        }
     }
 }
 
@@ -787,6 +822,7 @@ fn model_output_ceilings() {
         ("us.openai.gpt-6.1-sol", 131072),
         ("us.openai.gpt-6.1-terra", 128000),
         ("us.openai.gpt-6.2-astra", 128000),
+        ("us.openai.gpt-6.3-astra", 128000),
         ("us.openai.gpt-6.2-sol", 128000),
         ("global.amazon.ergo-1.0", 131072),
         ("us.openai.gpt-6-sol", 128000),

@@ -89,6 +89,8 @@ pub(crate) fn parent_dir(p: &str) -> String {
 }
 
 /// `fs.mkdir(dir, { recursive: true })` with Node-style errors.
+// The error is Node's fs error shape, built only on the failure path, so its size doesn't matter.
+#[allow(clippy::result_large_err)]
 pub(crate) async fn mkdir_recursive(dir: &str) -> std::result::Result<(), NodeIoError> {
     tokio::fs::create_dir_all(dir)
         .await

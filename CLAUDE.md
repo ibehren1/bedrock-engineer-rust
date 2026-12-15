@@ -39,7 +39,7 @@ make clean-rust-all       # Delete all of src-tauri/target except the help-kb mo
 make notices              # Regenerate notices/rust.md + notices/frontend.md (needs cargo-about: cargo install cargo-about --locked --features cli)
 ```
 
-The universal macOS build needs `rustup target add aarch64-apple-darwin x86_64-apple-darwin` (`make build-mac` does it). The Rust build compiles C code (bundled SQLite via rusqlite, sqlite-vec, oniguruma for the tokenizer), so a C toolchain is needed on every platform (Xcode CLT / MSVC Build Tools / gcc); Linux also needs the apt packages listed in `.github/workflows/build-and-release.yml`. Bundles land in `src-tauri/target/[<triple>/]release/bundle/`.
+The universal macOS build needs `rustup target add aarch64-apple-darwin x86_64-apple-darwin` (`make build-mac` does it). The Rust build compiles C code (bundled SQLite via rusqlite, sqlite-vec), so a C toolchain is needed on every platform (Xcode CLT / MSVC Build Tools / gcc); Linux also needs the apt packages listed in `.github/workflows/build-and-release.yml`. Bundles land in `src-tauri/target/[<triple>/]release/bundle/`.
 
 ## Architecture
 

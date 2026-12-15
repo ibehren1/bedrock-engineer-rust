@@ -79,8 +79,7 @@ export function buildInvokeAgentToolSpec(
   // Deep clone so the shared static spec is never mutated.
   const spec = JSON.parse(JSON.stringify(baseSpec)) as NonNullable<Tool['toolSpec']>
   const json = spec.inputSchema?.json as
-    | { properties?: Record<string, any>; [key: string]: any }
-    | undefined
+    { properties?: Record<string, any>; [key: string]: any } | undefined
 
   if (json?.properties?.agentId) {
     json.properties.agentId.enum = allowed.map((a) => a.id)

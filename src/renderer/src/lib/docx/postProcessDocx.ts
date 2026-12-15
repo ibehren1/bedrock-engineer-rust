@@ -137,9 +137,12 @@ export function compressTables(xml: string): string {
 export function tightenMessageRules(xml: string): string {
   let out = xml
 
-  // Drop the empty paragraph inserted immediately after each rule table.
+  // Drop the empty paragraph inserted immediately after each rule table. The table pattern
+  // can't run past its own </w:tbl>: a lazy [\s\S]*? would stretch from a rule table to a later
+  // table that has the empty paragraph after it, and drop that one (the spacer that keeps two
+  // adjacent tables apart).
   out = out.replace(
-    /(<w:tbl>[\s\S]*?<\/w:tbl>)(\s*<w:p>\s*<w:pPr>\s*<w:spacing w:lineRule="auto"\s*\/>\s*<\/w:pPr>\s*<w:r>\s*<w:rPr\s*\/>\s*<\/w:r>\s*<\/w:p>)/g,
+    /(<w:tbl>(?:(?!<\/w:tbl>)[\s\S])*<\/w:tbl>)(\s*<w:p>\s*<w:pPr>\s*<w:spacing w:lineRule="auto"\s*\/>\s*<\/w:pPr>\s*<w:r>\s*<w:rPr\s*\/>\s*<\/w:r>\s*<\/w:p>)/g,
     (whole, table) => (table.includes('w:color="CCCCCC"') ? table : whole)
   )
 

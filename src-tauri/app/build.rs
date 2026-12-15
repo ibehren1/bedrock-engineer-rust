@@ -43,6 +43,13 @@ fn main() {
     ensure_frontend_dist();
     stage_resources();
 
+    // xcap links ScreenCaptureKit (macOS 12.3+) for its HDR and video capture, which the app
+    // doesn't use; its still capture goes through Core Graphics. Weak-link the framework so the
+    // app still launches on macOS 11 and 12.0-12.2, where it doesn't exist.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-arg-bins=-Wl,-weak_framework,ScreenCaptureKit");
+    }
+
     // App command ACL: every command in `commands::handler()` gets `allow-<command>` /
     // `deny-<command>` permissions, `app-commands` bundles the `allow-*` ones except the
     // main-window-only commands, which `main-window-commands` bundles. With an app

@@ -17,6 +17,8 @@ const resources = {
 i18n.use(initReactI18next).init({
   resources,
   lng: defaultLaunguage,
+  // A system language with no translation (anything but English or Japanese) shows English.
+  fallbackLng: 'en',
   interpolation: {
     escapeValue: false,
     // App display name comes from package.json productName (injected at build time),

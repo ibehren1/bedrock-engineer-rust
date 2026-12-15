@@ -12,7 +12,7 @@ thiserror.workspace = true
 dirs.workspace = true
 common = { path = "../common" }
 models = { path = "../models" }
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 
 [dev-dependencies]
 tempfile.workspace = true

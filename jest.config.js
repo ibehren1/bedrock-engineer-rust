@@ -13,6 +13,8 @@ module.exports = {
   testMatch: ['**/*.test.ts'],
   testPathIgnorePatterns: [
     '<rootDir>/node_modules/',
+    // Claude Code's local state, including agent worktrees with their own copies of the tests.
+    '<rootDir>/.claude/',
     '\\.integration\\.test\\.ts$' // .integration.test.ts で終わるファイルを除外
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],

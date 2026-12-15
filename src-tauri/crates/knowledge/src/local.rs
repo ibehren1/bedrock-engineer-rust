@@ -320,11 +320,13 @@ mod engine {
     use candle_nn::VarBuilder;
     use candle_transformers::models::bert::{BertModel, Config};
     use std::path::Path;
-    use tokenizers::{PaddingParams, PaddingStrategy, Tokenizer, TruncationParams};
+    use tokenizers::{EncodeOptions, PaddingParams, Tokenizer, TruncationParams};
 
     pub struct E5 {
         model: BertModel,
         tokenizer: Tokenizer,
+        /// Truncate to MAX_TOKENS, pad each batch to its longest input.
+        options: EncodeOptions,
         device: Device,
     }
 
@@ -339,17 +341,11 @@ mod engine {
                 &std::fs::read_to_string(dir.join("config.json")).map_err(err)?,
             )
             .map_err(err)?;
-            let mut tokenizer = Tokenizer::from_file(dir.join("tokenizer.json")).map_err(err)?;
-            tokenizer
-                .with_truncation(Some(TruncationParams {
-                    max_length: MAX_TOKENS,
-                    ..Default::default()
-                }))
-                .map_err(err)?;
-            tokenizer.with_padding(Some(PaddingParams {
-                strategy: PaddingStrategy::BatchLongest,
-                ..Default::default()
-            }));
+            // The model's tokenizer.json is the older 1.0 format, upgraded in memory on load.
+            let tokenizer = tokenizers::from_file(dir.join("tokenizer.json")).map_err(err)?;
+            let options = EncodeOptions::default()
+                .with_truncation(TruncationParams::new(MAX_TOKENS))
+                .with_padding(PaddingParams::batch_longest());
             // SAFETY: the file is ours (checksummed on download) and not modified while mapped.
             let vb = unsafe {
                 VarBuilder::from_mmaped_safetensors(
@@ -363,6 +359,7 @@ mod engine {
             Ok(Self {
                 model,
                 tokenizer,
+                options,
                 device,
             })
         }
@@ -374,16 +371,24 @@ mod engine {
             }
             let encodings = self
                 .tokenizer
-                .encode_batch(texts.to_vec(), true)
+                .encode(texts.to_vec(), &self.options)
+                .wait()
                 .map_err(err)?;
             let ids: Vec<Tensor> = encodings
                 .iter()
-                .map(|e| Tensor::new(e.get_ids(), &self.device))
+                .map(|e| Tensor::new(e.ids(), &self.device))
                 .collect::<candle_core::Result<_>>()
                 .map_err(err)?;
+            // No mask means the encoding wasn't padded: every token is real.
             let masks: Vec<Tensor> = encodings
                 .iter()
-                .map(|e| Tensor::new(e.get_attention_mask(), &self.device))
+                .map(|e| {
+                    let mask: Vec<u32> = match e.attention_mask() {
+                        Some(m) => m.iter().map(|&b| u32::from(b)).collect(),
+                        None => vec![1; e.len()],
+                    };
+                    Tensor::new(mask, &self.device)
+                })
                 .collect::<candle_core::Result<_>>()
                 .map_err(err)?;
             let input_ids = Tensor::stack(&ids, 0).map_err(err)?;

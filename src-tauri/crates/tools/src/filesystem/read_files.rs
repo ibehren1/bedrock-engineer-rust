@@ -42,8 +42,10 @@ pub fn decode_with_encoding(bytes: &[u8], encoding: &str) -> std::result::Result
         "base64url" => Ok(base64_encode(bytes, true)),
         "utf16le" | "utf-16le" | "ucs2" | "ucs-2" => {
             let units: Vec<u16> = bytes
-                .chunks_exact(2)
-                .map(|c| u16::from_le_bytes([c[0], c[1]]))
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|c| u16::from_le_bytes(*c))
                 .collect();
             Ok(String::from_utf16_lossy(&units))
         }

@@ -964,6 +964,51 @@ const MODEL_REGISTRY: ModelConfig[] = [
     }
   },
 
+  // OpenAI GPT-6.3 Astra
+  // Added 2026-12-15. Assumed to be served like GPT-6.2 Astra: only through the
+  // `us.` / `global.` cross-region inference profiles in us-east-1, us-east-2
+  // and us-west-2, 128,000 max output tokens, tool use and `reasoning.effort`
+  // thinking. Text and image input. No `cache` block is declared.
+  // PRICING: the same as GPT-6.2 Astra ($10/$50/$1/$12.50 per 1M
+  // in/out/cache-read/cache-write at the global rate, stored per 1K, with the
+  // geo premium and 272K long-context tier).
+  {
+    baseId: 'gpt-6.3-astra',
+    name: 'GPT-6.3 Astra',
+    provider: 'openai',
+    category: 'text',
+    toolUse: true,
+    maxTokensLimit: 128000,
+    supportsThinking: true,
+    supportedThinkingTypes: ['enabled'],
+    inferenceProfiles: [
+      {
+        type: 'global',
+        prefix: 'global',
+        regions: ['us-east-1', 'us-east-2', 'us-west-2'],
+        displaySuffix: '(Global)'
+      },
+      {
+        type: 'regional-us',
+        prefix: 'us',
+        regions: ['us-east-1', 'us-east-2', 'us-west-2'],
+        displaySuffix: '(US)'
+      }
+    ],
+    pricing: {
+      input: 0.01,
+      output: 0.05,
+      cacheRead: 0.001,
+      cacheWrite: 0.0125
+    },
+    // Same as GPT-6.2 Astra: global rate stored, the US profile 10% more; a prompt above
+    // 272K bills the whole request at 2x input and cache, 1.5x output.
+    pricingRules: {
+      profileMultiplier: { us: 1.1 },
+      longContext: { thresholdTokens: 272000, input: 2, output: 1.5, cacheRead: 2, cacheWrite: 2 }
+    }
+  },
+
   // OpenAI GPT-6.2 Astra
   // Launched on Bedrock 2026-11-17 (lifecycle start 2026-11-16): OpenAI's
   // frontier reasoning model for complex business problems, research, and

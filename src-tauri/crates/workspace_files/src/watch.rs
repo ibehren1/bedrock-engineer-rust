@@ -7,7 +7,7 @@
 
 use crate::{canonical_root, gitignore_matcher, is_skipped, relative_to, Result};
 use notify::{EventKind, RecommendedWatcher, RecursiveMode};
-use notify_debouncer_full::{new_debouncer_opt, DebounceEventResult, Debouncer, NoCache};
+use notify_debouncer_full::{new_debouncer_opt, Config, DebounceEventResult, Debouncer, NoCache};
 use serde::Serialize;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -87,14 +87,12 @@ impl ProjectWatcher {
         };
         let io =
             |e: notify::Error| crate::Error::Io(format!("Can't watch the project folder: {e}"));
-        let mut debouncer = new_debouncer_opt::<_, RecommendedWatcher, NoCache>(
-            DEBOUNCE,
-            None,
-            handler,
-            NoCache,
-            notify::Config::default(),
-        )
-        .map_err(io)?;
+        let config = Config::default()
+            .with_timeout(DEBOUNCE)
+            .with_notify_config(notify::Config::default());
+        let mut debouncer =
+            new_debouncer_opt::<_, RecommendedWatcher, NoCache>(config, handler, NoCache)
+                .map_err(io)?;
         debouncer
             .watch(&root, RecursiveMode::Recursive)
             .map_err(io)?;
