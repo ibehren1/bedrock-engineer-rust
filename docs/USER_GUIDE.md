@@ -989,9 +989,9 @@ box.
 
 **The file list**
 
-- **Project** shows the whole folder as a tree. **This chat** narrows it to the files the agent
-  created or changed in the current chat, grouped by folder — mostly the chat's own folder
-  ([7.5](#75-the-chats-own-folder)).
+- **This chat**, where the tab opens for each chat, lists the files the agent created or changed in
+  the current chat, grouped by folder — mostly the chat's own folder
+  ([7.5](#75-the-chats-own-folder)). **Project** shows the whole folder as a tree.
 - Files the agent created or changed in this chat carry a **fuchsia dot** in the full tree too, and the
   folders that hold them open on their own. A folder you collapse stays collapsed.
 - **Filter files…** narrows the list by name. The list updates by itself as files change.
@@ -2197,8 +2197,8 @@ Useful when you know what the steps are but not the exact JSON syntax for expres
 
 | If you want…                                             | Use                                                          |
 | -------------------------------------------------------- | ------------------------------------------------------------ |
-| A good all-round default                                 | **Claude Sonnet 5.5**                                        |
-| The strongest reasoning for hard problems                | **Claude Opus 5.5** or **Claude Fable 5.2**                  |
+| A good all-round default                                 | **Claude Sonnet 5.6** (US/Global) or **Claude Sonnet 5.5**   |
+| The strongest reasoning for hard problems                | **Claude Opus 5.6** or **Claude Fable 5.2**                  |
 | Speed and low cost for simple work                       | **Claude Haiku 5.5** or **Amazon Nova Lite**                 |
 | The cheapest option for background tasks and chat titles | **Amazon Nova Micro**, **Nova Lite** or **Claude Haiku 5.5** |
 | A very large context window for huge documents           | **Claude Fable 5.2** (1M tokens) or **Grok 4.7** (500K)      |
@@ -2218,8 +2218,8 @@ before you commit.
 
 Which of these you see depends on your region and your **Visible Models** allowlist.
 
-**Anthropic (Claude):** Haiku 5.5, Sonnet 5, Sonnet 5.5, Opus 5, Opus 5.5, Fable 5, Fable 5.1,
-Fable 5.2
+**Anthropic (Claude):** Haiku 5.5, Sonnet 5, Sonnet 5.5, Sonnet 5.6, Opus 5, Opus 5.5, Opus 5.6,
+Fable 5, Fable 5.1, Fable 5.2
 
 **Amazon:** Ergo 1.0, Nova Micro, Nova Lite, Nova 2 Lite, Nova Pro
 
@@ -2641,7 +2641,7 @@ Raise **Max Tokens** in **Settings → Bedrock Models → Inference Parameters**
 
 If it is already at the maximum, you have hit the ceiling of the model itself rather than the
 setting — every model has its own output limit and requests are capped at it. Switch to a model with
-a higher ceiling (Claude Opus 5.5, Sonnet 5.5 and GPT-6 Astra all reach 128,000 tokens) or ask for the
+a higher ceiling (Claude Opus 5.6, Sonnet 5.6 and GPT-6 Astra all reach 128,000 tokens) or ask for the
 answer in smaller pieces.
 
 ### The agent keeps forgetting what I told it earlier

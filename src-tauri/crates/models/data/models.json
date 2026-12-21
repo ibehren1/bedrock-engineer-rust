@@ -274,6 +274,62 @@
       }
     },
     {
+      "baseId": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "provider": "anthropic",
+      "category": "text",
+      "toolUse": true,
+      "maxTokensLimit": 128000,
+      "supportsThinking": true,
+      "supportedThinkingTypes": [
+        "adaptive"
+      ],
+      "inferenceProfiles": [
+        {
+          "type": "global",
+          "prefix": "global",
+          "regions": [
+            "us-west-2",
+            "us-east-1",
+            "us-east-2",
+            "eu-west-1",
+            "ap-northeast-1"
+          ],
+          "displaySuffix": "(Global)"
+        },
+        {
+          "type": "regional-us",
+          "prefix": "us",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-1",
+            "us-west-2"
+          ],
+          "displaySuffix": "(US)"
+        }
+      ],
+      "pricing": {
+        "input": 0.002,
+        "output": 0.01,
+        "cacheRead": 0.0001,
+        "cacheWrite": 0.0025
+      },
+      "pricingRules": {
+        "profileMultiplier": {
+          "us": 1.1
+        }
+      },
+      "cache": {
+        "supported": true,
+        "cacheableFields": [
+          "messages",
+          "system",
+          "tools"
+        ]
+      }
+    },
+    {
       "baseId": "claude-opus-5",
       "name": "Claude Opus 5",
       "provider": "anthropic",
@@ -435,6 +491,81 @@
           "us": 1.1,
           "eu": 1.1,
           "jp": 1.1
+        }
+      },
+      "cache": {
+        "supported": true,
+        "cacheableFields": [
+          "messages",
+          "system",
+          "tools"
+        ]
+      }
+    },
+    {
+      "baseId": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "provider": "anthropic",
+      "category": "text",
+      "toolUse": true,
+      "maxTokensLimit": 128000,
+      "supportsThinking": true,
+      "supportedThinkingTypes": [
+        "adaptive"
+      ],
+      "inferenceProfiles": [
+        {
+          "type": "global",
+          "prefix": "global",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-1",
+            "us-west-2",
+            "ca-central-1",
+            "eu-central-1",
+            "eu-central-2",
+            "eu-north-1",
+            "eu-south-1",
+            "eu-south-2",
+            "eu-west-1",
+            "eu-west-2",
+            "eu-west-3",
+            "ap-northeast-1",
+            "ap-northeast-2",
+            "ap-northeast-3",
+            "ap-south-1",
+            "ap-south-2",
+            "ap-southeast-1",
+            "ap-southeast-2",
+            "ap-southeast-3",
+            "ap-southeast-4",
+            "sa-east-1"
+          ],
+          "displaySuffix": "(Global)"
+        },
+        {
+          "type": "regional-us",
+          "prefix": "us",
+          "regions": [
+            "us-east-1",
+            "us-east-2",
+            "us-west-1",
+            "us-west-2",
+            "ca-central-1"
+          ],
+          "displaySuffix": "(US)"
+        }
+      ],
+      "pricing": {
+        "input": 0.004,
+        "output": 0.02,
+        "cacheRead": 0.0002,
+        "cacheWrite": 0.005
+      },
+      "pricingRules": {
+        "profileMultiplier": {
+          "us": 1.1
         }
       },
       "cache": {
@@ -1963,10 +2094,12 @@
       "global.anthropic.claude-opus-5",
       "global.anthropic.claude-opus-5-5",
       "jp.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.anthropic.claude-sonnet-5",
       "jp.anthropic.claude-sonnet-5",
       "global.anthropic.claude-sonnet-5-5",
       "jp.anthropic.claude-sonnet-5-5",
+      "global.anthropic.claude-sonnet-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
@@ -1980,6 +2113,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "global.moonshotai.kimi-k3"
@@ -1993,6 +2127,7 @@
       "jp.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
       "jp.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "jp.anthropic.claude-sonnet-5",
       "jp.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2007,6 +2142,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
@@ -2017,6 +2153,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "global.moonshotai.kimi-k3"
@@ -2031,6 +2168,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "global.moonshotai.kimi-k3"
@@ -2045,6 +2183,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
@@ -2055,6 +2194,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
       "global.moonshotai.kimi-k3"
@@ -2064,6 +2204,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
       "global.moonshotai.kimi-k3"
@@ -2076,6 +2217,8 @@
       "us.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
       "us.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
+      "us.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "global.moonshotai.kimi-k3",
@@ -2095,6 +2238,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2109,6 +2253,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2127,6 +2272,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2146,6 +2292,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2163,6 +2310,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2182,10 +2330,12 @@
       "global.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "global.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.anthropic.claude-sonnet-5-5",
+      "global.anthropic.claude-sonnet-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "global.moonshotai.kimi-k3"
@@ -2198,6 +2348,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2217,6 +2368,7 @@
       "eu.anthropic.claude-opus-5",
       "eu.anthropic.claude-opus-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "eu.anthropic.claude-sonnet-5",
       "eu.anthropic.claude-sonnet-5-5",
       "global.xai.grok-4.6",
@@ -2228,6 +2380,7 @@
       "global.anthropic.claude-fable-5-2",
       "global.anthropic.claude-haiku-5-5",
       "global.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
       "global.xai.grok-4.6",
       "global.xai.grok-4.7",
       "moonshotai.kimi-k2.5",
@@ -2253,10 +2406,14 @@
       "us.anthropic.claude-opus-5",
       "global.anthropic.claude-opus-5-5",
       "us.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
+      "us.anthropic.claude-opus-5-6",
       "global.anthropic.claude-sonnet-5",
       "us.anthropic.claude-sonnet-5",
       "global.anthropic.claude-sonnet-5-5",
       "us.anthropic.claude-sonnet-5-5",
+      "global.anthropic.claude-sonnet-5-6",
+      "us.anthropic.claude-sonnet-5-6",
       "us.deepseek.r1-v1:0",
       "global.openai.gpt-6-astra",
       "us.openai.gpt-6-astra",
@@ -2299,10 +2456,14 @@
       "us.anthropic.claude-opus-5",
       "global.anthropic.claude-opus-5-5",
       "us.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
+      "us.anthropic.claude-opus-5-6",
       "global.anthropic.claude-sonnet-5",
       "us.anthropic.claude-sonnet-5",
       "global.anthropic.claude-sonnet-5-5",
       "us.anthropic.claude-sonnet-5-5",
+      "global.anthropic.claude-sonnet-5-6",
+      "us.anthropic.claude-sonnet-5-6",
       "us.deepseek.r1-v1:0",
       "global.openai.gpt-6-astra",
       "us.openai.gpt-6-astra",
@@ -2339,8 +2500,11 @@
       "us.anthropic.claude-opus-5",
       "global.anthropic.claude-opus-5-5",
       "us.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
+      "us.anthropic.claude-opus-5-6",
       "us.anthropic.claude-sonnet-5",
       "us.anthropic.claude-sonnet-5-5",
+      "us.anthropic.claude-sonnet-5-6",
       "global.xai.grok-4.6",
       "us.xai.grok-4.6",
       "global.xai.grok-4.7",
@@ -2367,10 +2531,14 @@
       "us.anthropic.claude-opus-5",
       "global.anthropic.claude-opus-5-5",
       "us.anthropic.claude-opus-5-5",
+      "global.anthropic.claude-opus-5-6",
+      "us.anthropic.claude-opus-5-6",
       "global.anthropic.claude-sonnet-5",
       "us.anthropic.claude-sonnet-5",
       "global.anthropic.claude-sonnet-5-5",
       "us.anthropic.claude-sonnet-5-5",
+      "global.anthropic.claude-sonnet-5-6",
+      "us.anthropic.claude-sonnet-5-6",
       "us.deepseek.r1-v1:0",
       "global.openai.gpt-6-astra",
       "us.openai.gpt-6-astra",

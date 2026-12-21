@@ -129,7 +129,8 @@ export const FilesTab: React.FC<FilesTabProps> = ({
   const [loadingDirs, setLoadingDirs] = useState<Set<string>>(new Set())
   const [expanded, setExpanded] = useState<Set<string>>(() => rememberedExpanded(projectPath))
   const [selected, setSelected] = useState<{ path: string; kind: WorkspaceEntryKind } | null>(null)
-  const [scope, setScope] = useState<Scope>('project')
+  // Each chat opens on its own files; Project is one click away.
+  const [scope, setScope] = useState<Scope>('chat')
   const [filter, setFilter] = useState('')
   const [changeTokens, setChangeTokens] = useState<Map<string, number>>(new Map())
   const [chatExisting, setChatExisting] = useState<string[] | null>(null)
@@ -147,6 +148,10 @@ export const FilesTab: React.FC<FilesTabProps> = ({
   useEffect(() => {
     collapsedRef.current = userCollapsedDirs(projectPath, sessionId)
   }, [projectPath, sessionId])
+  // Switching chats starts the new one on This chat, like the first open.
+  useEffect(() => {
+    setScope('chat')
+  }, [sessionId])
 
   const loadDir = useCallback(async (dir: string): Promise<WorkspaceEntry[] | null> => {
     setLoadingDirs((prev) => new Set(prev).add(dir))
@@ -549,8 +554,8 @@ export const FilesTab: React.FC<FilesTabProps> = ({
       <div ref={treeWidth.containerRef} className="flex-1 flex min-h-0">
         <div className="shrink-0 flex flex-col min-h-0 min-w-0" style={{ width: treeWidth.width }}>
           <div className="flex gap-1 px-1.5 pt-1.5">
-            {scopeButton('project', t('filesPanel.scopeProject'))}
             {scopeButton('chat', t('filesPanel.scopeChat'))}
+            {scopeButton('project', t('filesPanel.scopeProject'))}
           </div>
           <input
             value={filter}

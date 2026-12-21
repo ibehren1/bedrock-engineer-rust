@@ -384,6 +384,55 @@ describe('Claude Opus 5.5 registry integration', () => {
   })
 })
 
+// Claude Opus 5.6 and Sonnet 5.6 launched on Bedrock with only the global
+// endpoint and the US geo profile. Their base IDs sit next to the 5.5 ones
+// and contain the 5 ones, so config resolution must keep all three apart.
+for (const m of [
+  { line: 'opus', name: 'Opus', input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  { line: 'sonnet', name: 'Sonnet', input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 }
+]) {
+  const base = `claude-${m.line}-5-6`
+  describe(`Claude ${m.name} 5.6 registry integration`, () => {
+    test('is exposed as global/US profiles only', () => {
+      const ids = allModels.map((x) => x.modelId)
+      expect(ids).toContain(`global.anthropic.${base}`)
+      expect(ids).toContain(`us.anthropic.${base}`)
+      expect(ids).not.toContain(`eu.anthropic.${base}`)
+      expect(ids).not.toContain(`jp.anthropic.${base}`)
+      expect(ids).not.toContain(`anthropic.${base}`)
+    })
+
+    test('display names carry the routing suffix and capabilities are set', () => {
+      const usModel = allModels.find((x) => x.modelId === `us.anthropic.${base}`)
+      expect(usModel?.modelName).toBe(`Claude ${m.name} 5.6 (US)`)
+      expect(usModel?.toolUse).toBe(true)
+      expect(usModel?.supportsThinking).toBe(true)
+      expect(usModel?.supportedThinkingTypes).toEqual(['adaptive'])
+      expect(usModel?.maxTokensLimit).toBe(128000)
+    })
+
+    test(`is priced like ${m.name} 5.5`, () => {
+      const calc = new PricingCalculator(`global.anthropic.${base}`)
+      expect(calc.calculateInputCost(1_000_000)).toBeCloseTo(m.input, 5)
+      expect(calc.calculateOutputCost(1_000_000)).toBeCloseTo(m.output, 5)
+      expect(calc.calculateCacheReadCost(1_000_000)).toBeCloseTo(m.cacheRead, 5)
+      expect(calc.calculateCacheWriteCost(1_000_000)).toBeCloseTo(m.cacheWrite, 5)
+    })
+
+    test('prompt caching is declared on messages, system and tools', () => {
+      const cache = getModelConfig(`us.anthropic.${base}`)?.cache
+      expect(cache?.supported).toBe(true)
+      expect(cache?.cacheableFields).toEqual(['messages', 'system', 'tools'])
+    })
+
+    test(`config resolution keeps ${m.name} 5.6, 5.5 and 5 apart`, () => {
+      expect(getModelConfig(`global.anthropic.${base}`)?.name).toBe(`Claude ${m.name} 5.6`)
+      expect(getModelConfig(`us.anthropic.claude-${m.line}-5-5`)?.name).toBe(`Claude ${m.name} 5.5`)
+      expect(getModelConfig(`us.anthropic.claude-${m.line}-5`)?.name).toBe(`Claude ${m.name} 5`)
+    })
+  })
+}
+
 // Claude Fable 5.2 is offered only through the global endpoint and the US geo
 // profile (no bare model ID, no EU/JP geo).
 describe('Claude Fable 5.2 registry integration', () => {
@@ -664,6 +713,8 @@ describe('model output ceilings', () => {
     ['us.anthropic.claude-haiku-5-5', 128000],
     ['us.anthropic.claude-opus-5', 128000],
     ['us.anthropic.claude-opus-5-5', 128000],
+    ['us.anthropic.claude-opus-5-6', 128000],
+    ['us.anthropic.claude-sonnet-5-6', 128000],
     ['us.anthropic.claude-sonnet-5', 128000],
     ['us.anthropic.claude-sonnet-5-5', 128000],
     ['global.anthropic.claude-fable-5-2', 128000],

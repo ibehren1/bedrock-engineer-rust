@@ -507,6 +507,90 @@ mod claude_opus_5_5 {
     }
 }
 
+/// describe('Claude Opus 5.6 registry integration')
+mod claude_opus_5_6 {
+    use super::*;
+
+    #[test]
+    fn global_and_us_profiles_only() {
+        let ids = ids();
+        for prefix in ["global", "us"] {
+            assert!(has(&ids, &format!("{prefix}.anthropic.claude-opus-5-6")), "{prefix}");
+        }
+        for id in ["eu.anthropic.claude-opus-5-6", "jp.anthropic.claude-opus-5-6", "anthropic.claude-opus-5-6"] {
+            assert!(!has(&ids, id), "{id}");
+        }
+    }
+
+    #[test]
+    fn display_names_and_capabilities() {
+        assert_adaptive_capabilities("us.anthropic.claude-opus-5-6", "Claude Opus 5.6 (US)");
+    }
+
+    #[test]
+    fn priced_like_opus_5_5() {
+        let calc = PricingCalculator::new("global.anthropic.claude-opus-5-6");
+        assert_close(calc.calculate_input_cost(1_000_000), 4.0);
+        assert_close(calc.calculate_output_cost(1_000_000), 20.0);
+        assert_close(calc.calculate_cache_read_cost(1_000_000), 0.2);
+        assert_close(calc.calculate_cache_write_cost(1_000_000), 5.0);
+    }
+
+    #[test]
+    fn prompt_caching_declared() {
+        assert_full_cache("us.anthropic.claude-opus-5-6");
+    }
+
+    #[test]
+    fn not_confused_with_5_5_or_5() {
+        assert_eq!(name_of("global.anthropic.claude-opus-5-6"), Some("Claude Opus 5.6"));
+        assert_eq!(name_of("us.anthropic.claude-opus-5-5"), Some("Claude Opus 5.5"));
+        assert_eq!(name_of("us.anthropic.claude-opus-5"), Some("Claude Opus 5"));
+    }
+}
+
+/// describe('Claude Sonnet 5.6 registry integration')
+mod claude_sonnet_5_6 {
+    use super::*;
+
+    #[test]
+    fn global_and_us_profiles_only() {
+        let ids = ids();
+        for prefix in ["global", "us"] {
+            assert!(has(&ids, &format!("{prefix}.anthropic.claude-sonnet-5-6")), "{prefix}");
+        }
+        for id in ["eu.anthropic.claude-sonnet-5-6", "jp.anthropic.claude-sonnet-5-6", "anthropic.claude-sonnet-5-6"] {
+            assert!(!has(&ids, id), "{id}");
+        }
+    }
+
+    #[test]
+    fn display_names_and_capabilities() {
+        assert_adaptive_capabilities("us.anthropic.claude-sonnet-5-6", "Claude Sonnet 5.6 (US)");
+    }
+
+    #[test]
+    fn priced_like_sonnet_5_5() {
+        let calc = PricingCalculator::new("global.anthropic.claude-sonnet-5-6");
+        assert_close(calc.calculate_input_cost(1_000_000), 2.0);
+        assert_close(calc.calculate_output_cost(1_000_000), 10.0);
+        assert_close(calc.calculate_cache_read_cost(1_000_000), 0.1);
+        assert_close(calc.calculate_cache_write_cost(1_000_000), 2.5);
+    }
+
+    #[test]
+    fn prompt_caching_declared() {
+        assert_full_cache("us.anthropic.claude-sonnet-5-6");
+    }
+
+    #[test]
+    fn not_confused_with_5_5_or_5() {
+        assert_eq!(name_of("global.anthropic.claude-sonnet-5-6"), Some("Claude Sonnet 5.6"));
+        assert_eq!(name_of("us.anthropic.claude-sonnet-5-5"), Some("Claude Sonnet 5.5"));
+        assert_eq!(name_of("us.anthropic.claude-sonnet-5"), Some("Claude Sonnet 5"));
+    }
+}
+
 /// describe('Claude Haiku 5.5 registry integration')
 mod claude_haiku_5_5 {
     use super::*;
@@ -811,6 +895,8 @@ fn model_output_ceilings() {
         ("us.anthropic.claude-haiku-5-5", 128000),
         ("us.anthropic.claude-opus-5", 128000),
         ("us.anthropic.claude-opus-5-5", 128000),
+        ("us.anthropic.claude-opus-5-6", 128000),
+        ("us.anthropic.claude-sonnet-5-6", 128000),
         ("us.anthropic.claude-sonnet-5", 128000),
         ("us.anthropic.claude-sonnet-5-5", 128000),
         ("global.anthropic.claude-fable-5-2", 128000),

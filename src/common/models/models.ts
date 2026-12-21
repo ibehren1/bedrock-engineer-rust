@@ -349,6 +349,52 @@ const MODEL_REGISTRY: ModelConfig[] = [
     }
   },
 
+  // Claude Sonnet 5.6
+  // Anthropic's newest Sonnet (launched 2026-12-21), successor to Sonnet 5.5 at
+  // the same price. 1M context window, 128K max output, adaptive thinking always
+  // on (default effort medium). Model ID carries no version suffix: invoked as
+  // e.g. `global.anthropic.claude-sonnet-5-6`.
+  // At launch Bedrock offers it only through the global endpoint and the US geo
+  // profile (no EU/JP/AU yet, no in-region invocation of the bare model ID).
+  // Pricing (Bedrock global, per 1M): $2 in / $10 out, cache read $0.10, 5-minute
+  // cache write $2.50, like Sonnet 5.5; stored per 1K.
+  {
+    baseId: 'claude-sonnet-5-6',
+    name: 'Claude Sonnet 5.6',
+    provider: 'anthropic',
+    category: 'text',
+    toolUse: true,
+    maxTokensLimit: 128000,
+    supportsThinking: true,
+    supportedThinkingTypes: ['adaptive'],
+    inferenceProfiles: [
+      {
+        type: 'global',
+        prefix: 'global',
+        regions: ['us-west-2', 'us-east-1', 'us-east-2', 'eu-west-1', 'ap-northeast-1'],
+        displaySuffix: '(Global)'
+      },
+      {
+        type: 'regional-us',
+        prefix: 'us',
+        regions: ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2'],
+        displaySuffix: '(US)'
+      }
+    ],
+    pricing: {
+      input: 0.002,
+      output: 0.01,
+      cacheRead: 0.0001,
+      cacheWrite: 0.0025
+    },
+    // The stored rates are the global rate: the US profile costs 10% more.
+    pricingRules: { profileMultiplier: { us: 1.1 } },
+    cache: {
+      supported: true,
+      cacheableFields: ['messages', 'system', 'tools']
+    }
+  },
+
   // Claude Opus 5
   // Anthropic's most advanced Opus model (launched 2026-07-24). 1M context window,
   // 128K max output, adaptive thinking on by default. Model ID has no version suffix:
@@ -496,6 +542,77 @@ const MODEL_REGISTRY: ModelConfig[] = [
     },
     // The stored rates are the global rate: geo profiles cost 10% more.
     pricingRules: { profileMultiplier: { us: 1.1, eu: 1.1, jp: 1.1 } },
+    cache: {
+      supported: true,
+      cacheableFields: ['messages', 'system', 'tools']
+    }
+  },
+
+  // Claude Opus 5.6
+  // Anthropic's newest Opus (launched 2026-12-21), successor to Opus 5.5 at the
+  // same price. 1M context window, 128K max output, adaptive thinking always on.
+  // Model ID carries no version suffix: invoked as e.g.
+  // `global.anthropic.claude-opus-5-6`.
+  // At launch Bedrock offers it only through the global endpoint and the US geo
+  // profile (no EU/JP/AU yet, no in-region invocation of the bare model ID). It
+  // is a Covered Model: Bedrock runs it only with data retention on.
+  // Pricing (Bedrock global, per 1M in/out/cache-read/cache-write):
+  // $4/$20/$0.20/$5 like Opus 5.5, stored per 1K. Cache read is 5% of input.
+  {
+    baseId: 'claude-opus-5-6',
+    name: 'Claude Opus 5.6',
+    provider: 'anthropic',
+    category: 'text',
+    toolUse: true,
+    maxTokensLimit: 128000,
+    supportsThinking: true,
+    supportedThinkingTypes: ['adaptive'],
+    inferenceProfiles: [
+      {
+        type: 'global',
+        prefix: 'global',
+        regions: [
+          'us-east-1',
+          'us-east-2',
+          'us-west-1',
+          'us-west-2',
+          'ca-central-1',
+          'eu-central-1',
+          'eu-central-2',
+          'eu-north-1',
+          'eu-south-1',
+          'eu-south-2',
+          'eu-west-1',
+          'eu-west-2',
+          'eu-west-3',
+          'ap-northeast-1',
+          'ap-northeast-2',
+          'ap-northeast-3',
+          'ap-south-1',
+          'ap-south-2',
+          'ap-southeast-1',
+          'ap-southeast-2',
+          'ap-southeast-3',
+          'ap-southeast-4',
+          'sa-east-1'
+        ],
+        displaySuffix: '(Global)'
+      },
+      {
+        type: 'regional-us',
+        prefix: 'us',
+        regions: ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2', 'ca-central-1'],
+        displaySuffix: '(US)'
+      }
+    ],
+    pricing: {
+      input: 0.004,
+      output: 0.02,
+      cacheRead: 0.0002,
+      cacheWrite: 0.005
+    },
+    // The stored rates are the global rate: the US profile costs 10% more.
+    pricingRules: { profileMultiplier: { us: 1.1 } },
     cache: {
       supported: true,
       cacheableFields: ['messages', 'system', 'tools']

@@ -7,6 +7,20 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2026-12-21
+
+- **Claude Opus 5.6** and **Claude Sonnet 5.6**, Anthropic's newest Opus and Sonnet, are now in the
+  model dropdown, as **(Global)** and **(US)**: Bedrock doesn't offer them through the EU or Japan
+  profiles yet. They cost the same as Opus 5.5 and Sonnet 5.5 ($4 and $20 per million tokens in and
+  out for Opus, $2 and $10 for Sonnet, at the **(Global)** rate; **(US)** costs 10% more). Both read
+  up to 1 million tokens, return up to 128,000 in one answer, use tools and always think, by effort
+  level. Bedrock keeps Opus 5.6 prompts and answers for 30 days: if data retention is off for your
+  AWS account, Bedrock turns its requests away until you turn retention on from the model's card in
+  the Bedrock console (or your account is confirmed for zero data retention).
+- The **Files** tab now opens on **This chat**, the files the agent created or changed in the
+  current chat, and lists it first; **Project**, the whole folder, is the button beside it. Each
+  chat you switch to starts on **This chat** again.
+
 ### 2026-12-15
 
 - **OpenAI GPT-6.3 Astra** is now in the model dropdown, as **(US)** and **(Global)**, in US East

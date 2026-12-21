@@ -798,6 +798,8 @@ mod tests {
             "global.anthropic.claude-haiku-5-5",
             "us.anthropic.claude-sonnet-5-5",
             "global.anthropic.claude-opus-5-5",
+            "us.anthropic.claude-sonnet-5-6",
+            "global.anthropic.claude-opus-5-6",
             "global.anthropic.claude-sonnet-5",
             "us.anthropic.claude-opus-5",
         ] {
