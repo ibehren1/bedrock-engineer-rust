@@ -150,6 +150,22 @@ pub async fn chat_history_delete_message(
     Ok(())
 }
 
+/// Marks messages compacted and inserts the compaction summary (see
+/// `ChatSessionManager::compact_messages`).
+#[tauri::command]
+pub async fn chat_history_compact_messages(
+    state: History<'_>,
+    session_id: String,
+    compacted_ids: Vec<String>,
+    summary: Value,
+    before_id: Option<String>,
+) -> Result<(), String> {
+    state
+        .lock()?
+        .compact_messages(&session_id, &compacted_ids, summary, before_id.as_deref());
+    Ok(())
+}
+
 /// Sets the session's `useMemoryItems` flag (missing counts as `true`).
 #[tauri::command]
 pub async fn chat_history_set_use_memory_items(

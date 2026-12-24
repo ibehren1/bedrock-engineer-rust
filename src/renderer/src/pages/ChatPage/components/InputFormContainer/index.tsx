@@ -6,6 +6,7 @@ import type { ChatSandboxStatus } from '../../hooks/useChatSandbox'
 import type { ChatAttachment } from '../../hooks/useChatAttachments'
 import type { MemoryToggleProps } from '../InputForm/MemoryToggle'
 import type { ChatGrantsButtonsProps } from '../InputForm/ChatGrantsButtons'
+import type { ContextUsageIndicatorProps } from '../InputForm/ContextUsageIndicator'
 
 // InputFormContainer の参照タイプを定義
 export type InputFormContainerRef = {
@@ -65,6 +66,7 @@ type InputFormContainerProps = {
   }
   memoryToggle?: MemoryToggleProps
   chatGrants?: ChatGrantsButtonsProps
+  contextUsage?: ContextUsageIndicatorProps
 }
 
 /**
@@ -96,7 +98,8 @@ const InputFormContainer = React.forwardRef<InputFormContainerRef, InputFormCont
       terminal,
       attachments,
       memoryToggle,
-      chatGrants
+      chatGrants,
+      contextUsage
     },
     ref
   ) => {
@@ -149,6 +152,7 @@ const InputFormContainer = React.forwardRef<InputFormContainerRef, InputFormCont
         attachments={attachments}
         memoryToggle={memoryToggle}
         chatGrants={chatGrants}
+        contextUsage={contextUsage}
       />
     )
   }

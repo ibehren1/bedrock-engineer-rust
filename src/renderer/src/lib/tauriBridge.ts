@@ -615,6 +615,32 @@ function createChatHistory(): Window['chatHistory'] {
       await call(`${M}.deleteMessage`, 'chat_history_delete_message', { sessionId, messageIndex })
       await refreshChat()
     },
+    async compactMessages(
+      sessionId: string,
+      compactedIds: string[],
+      summary: ChatMessage,
+      beforeId?: string
+    ) {
+      // Same edit on the cached copy as the backend makes on the file.
+      const cached = chat.sessions[sessionId]
+      if (cached?.messages) {
+        const ids = new Set(compactedIds)
+        const marked = cached.messages.map((m) =>
+          ids.has(m.id) ? { ...m, metadata: { ...m.metadata, compacted: true } } : m
+        )
+        const found = beforeId ? marked.findIndex((m) => m.id === beforeId) : -1
+        const at = found < 0 ? marked.length : found
+        cached.messages = [...marked.slice(0, at), asStored(summary), ...marked.slice(at)]
+        cached.updatedAt = Date.now()
+      }
+      await call(`${M}.compactMessages`, 'chat_history_compact_messages', {
+        sessionId,
+        compactedIds,
+        summary,
+        beforeId: beforeId ?? null
+      })
+      await refreshChat()
+    },
     async setUseMemoryItems(sessionId: string, value: boolean) {
       // Update the cache first so a getSession right after the toggle sees the new value.
       const cached = chat.sessions[sessionId]

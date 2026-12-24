@@ -28,6 +28,7 @@ import { chatGrants } from './chatGrants'
 import { accounting } from './accounting'
 import { knowledgeBase } from './knowledgeBase'
 import { filesPanel } from './filesPanel'
+import { compaction } from './compaction'
 import { appUpdate } from './appUpdate'
 
 const HomePage = {
@@ -1085,6 +1086,7 @@ const ja = {
   ...accounting.ja,
   ...knowledgeBase.ja,
   ...filesPanel.ja,
+  ...compaction.ja,
   ...appUpdate.ja,
   ...TodoModal,
   backgroundAgent: BackgroundAgent,

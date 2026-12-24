@@ -9,6 +9,7 @@ export type UsageFeature =
   | 'diagram'
   | 'stepfunctions'
   | 'title'
+  | 'compact'
   | 'agent-editor'
   | 'structured'
   | 'background'

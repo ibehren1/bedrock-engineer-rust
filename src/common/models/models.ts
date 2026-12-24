@@ -78,6 +78,12 @@ export interface ModelConfig {
   // Features
   toolUse: boolean
   maxTokensLimit: number
+  /**
+   * Tokens the model accepts per request (prompt plus output), from the model card.
+   * Omitted when unpublished; the chat's context indicator then assumes
+   * `DEFAULT_CONTEXT_WINDOW` and marks the figure as approximate.
+   */
+  contextWindow?: number
   supportsThinking?: boolean
   supportedThinkingTypes?: ThinkingType[] // Which thinking API types the model accepts
   supportsStreamingToolUse?: boolean // Support for Tool Use with streaming
@@ -143,6 +149,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -230,6 +237,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -298,6 +306,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -365,6 +374,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -408,6 +418,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -473,6 +484,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -565,6 +577,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -627,6 +640,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -693,6 +707,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -753,6 +768,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['adaptive'],
     inferenceProfiles: [
@@ -830,6 +846,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 131072,
+    contextWindow: 1000000,
     inferenceProfiles: [
       {
         type: 'global',
@@ -890,6 +907,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 5120,
+    contextWindow: 300000,
     inferenceProfiles: [
       {
         type: 'regional-us',
@@ -936,6 +954,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 5120,
+    contextWindow: 300000,
     inferenceProfiles: [
       {
         type: 'regional-us',
@@ -984,6 +1003,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 64000,
+    contextWindow: 1000000,
     inferenceProfiles: [
       {
         type: 'regional-us',
@@ -1018,6 +1038,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 5120,
+    contextWindow: 128000,
     inferenceProfiles: [
       {
         type: 'regional-us',
@@ -1064,6 +1085,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: false,
     maxTokensLimit: 32768,
+    contextWindow: 128000,
     inferenceProfiles: [
       {
         type: 'regional-us',
@@ -1248,6 +1270,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1050000,
     supportsThinking: true,
     supportedThinkingTypes: ['enabled'],
     inferenceProfiles: [
@@ -1301,6 +1324,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 131072,
+    contextWindow: 1000000,
     supportsThinking: true,
     supportedThinkingTypes: ['enabled'],
     inferenceProfiles: [
@@ -1352,6 +1376,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 128000,
+    contextWindow: 1050000,
     supportsThinking: true,
     supportedThinkingTypes: ['enabled'],
     inferenceProfiles: [
@@ -1477,6 +1502,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 16384,
+    contextWindow: 128000,
     supportsThinking: false,
     inferenceProfiles: [
       {
@@ -1502,6 +1528,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     category: 'text',
     toolUse: true,
     maxTokensLimit: 16384,
+    contextWindow: 128000,
     supportsThinking: false,
     inferenceProfiles: [
       {
@@ -1548,6 +1575,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     // Kimi K2.5 cap as a conservative floor: selecting a model sets maxTokens to
     // this value, and an over-high guess would fail validation on every request.
     maxTokensLimit: 16384,
+    contextWindow: 1000000,
     supportsThinking: false,
     inferenceProfiles: [
       {
@@ -1660,6 +1688,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     // selecting a model sets maxTokens to this value, and an over-high guess
     // would make every request fail validation.
     maxTokensLimit: 32768,
+    contextWindow: 500000,
     supportsThinking: true,
     supportedThinkingTypes: ['enabled'],
     inferenceProfiles: [
@@ -1733,6 +1762,7 @@ const MODEL_REGISTRY: ModelConfig[] = [
     // matching Grok 4.6: selecting a model sets maxTokens to this value, and an
     // over-high guess would make every request fail validation.
     maxTokensLimit: 32768,
+    contextWindow: 500000,
     supportsThinking: true,
     supportedThinkingTypes: ['enabled'],
     inferenceProfiles: [
@@ -2189,6 +2219,18 @@ export const getModelConfig = (modelId: string): ModelConfig | undefined => {
   return MODEL_REGISTRY.filter(
     (c) => baseModelId.includes(c.baseId) || baseModelId.includes(`${c.provider}.${c.baseId}`)
   ).sort((a, b) => b.baseId.length - a.baseId.length)[0]
+}
+
+/** What the chat's context indicator assumes for a model with no `contextWindow`. */
+export const DEFAULT_CONTEXT_WINDOW = 200000
+
+/**
+ * The model's context window in tokens, and whether it came from the registry
+ * (`known: false` means the default was assumed).
+ */
+export const getContextWindow = (modelId: string): { tokens: number; known: boolean } => {
+  const tokens = getModelConfig(modelId)?.contextWindow
+  return tokens ? { tokens, known: true } : { tokens: DEFAULT_CONTEXT_WINDOW, known: false }
 }
 
 /**

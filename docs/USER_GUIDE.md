@@ -870,6 +870,27 @@ When the agent saves, changes or removes a [memory item](#25-memory-rules-and-fa
 the reply shows a small note — **Memory saved**, **Memory updated** or **Memory removed** — with
 **View** (opens the Memory page) and, for saved and removed items, **Undo**.
 
+#### How full the context is, and compacting
+
+Every message you send carries the conversation so far, so a long chat fills the model's **context
+window** (the most it can read at once) and each new message costs more. Once a chat has messages,
+a small ring with a percentage above the input box shows how much of the window is in use. It turns
+amber at 80% and red at 95%; at 95% a notice above the box suggests compacting.
+
+Hover the ring for the numbers: tokens used out of the model's window, and what sending this context
+with your next message costs on the input side — with the prompt cache (when you reply within about
+five minutes of the last answer) and without it. The reply itself is billed on top. A `~` means the
+figure is estimated from the text, which happens right after compacting until the next answer comes
+back.
+
+Click the ring and choose **Compact** to shrink the context. The model writes a summary of the
+earlier messages, and from then on it reads that summary instead of them; your latest message and
+everything after it are kept as they are. Nothing is deleted: the earlier messages stay in the chat
+under a **"N earlier messages compacted"** line (click **Show** to see them) and in the chat's
+history, and the summary appears as a **Conversation summary** card you can open. Compacting is one
+request to the chat's model and shows up as **Chat compaction** on the Accounting page. You can
+compact again later; each time the previous summary is folded into the new one.
+
 ### 6.5 Answers keep running when you look away
 
 If you switch to a different chat, start a new chat, or leave the Chat page entirely, the agent keeps

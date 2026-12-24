@@ -118,6 +118,9 @@ pub struct ModelConfig {
     pub category: ModelCategory,
     pub tool_use: bool,
     pub max_tokens_limit: u32,
+    /// Tokens accepted per request (the chat's context indicator); `None` when unpublished.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_window: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub supports_thinking: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

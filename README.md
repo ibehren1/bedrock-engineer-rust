@@ -290,6 +290,11 @@ credentials.
   shows the running cost; the tab has the token and cost charts). The message box stays at the
   bottom on every tab, and sending a message switches back to Chat. Each chat remembers the tab you
   left it on.
+- **Context usage and compacting.** A ring above the message box shows how much of the model's
+  context window the chat is using (amber at 80%, red at 95%); hover it for the token count and
+  what sending the context with your next message costs, with and without the prompt cache.
+  **Compact** has the model summarize the earlier messages and send that summary in their place.
+  The earlier messages stay visible (collapsed) and in the history, so nothing is lost.
 - **A terminal on your own computer.** The terminal button above the message box opens your usual
   shell, started in the project folder, on a **Terminal** tab. A chat can have several shells as
   sub-tabs (**+** adds one, **×** closes it). They keep running while you switch tabs or chats and

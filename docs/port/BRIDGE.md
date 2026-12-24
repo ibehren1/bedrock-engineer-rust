@@ -395,6 +395,7 @@ Notes on the file commands (`src-tauri/app/src/commands/{file,agent_files}.rs`):
 | `chatHistory.setActiveSession` | `chat_history_set_active_session` | `{ sessionId? }` |
 | `chatHistory.updateMessageContent` | `chat_history_update_message_content` | `{ sessionId, messageIndex, updatedMessage }` |
 | `chatHistory.deleteMessage` | `chat_history_delete_message` | `{ sessionId, messageIndex }` |
+| `chatHistory.compactMessages` | `chat_history_compact_messages` | `{ sessionId, compactedIds, summary, beforeId }` |
 | `chatHistory.setUseMemoryItems` | `chat_history_set_use_memory_items` | `{ sessionId, value }` (sets the session's top-level `useMemoryItems`; missing = `true`) |
 | `memory.list` | `memory_list` | — → `MemoryItem[]`, newest first |
 | `memory.add` | `memory_add` | `{ content, kind?, source? }` → `MemoryItem` (`kind` defaults to `'memory'`, `source` to `'manual'`; blank content rejects) |

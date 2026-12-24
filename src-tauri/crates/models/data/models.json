@@ -8,6 +8,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -116,6 +117,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -198,6 +200,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -280,6 +283,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -336,6 +340,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -408,6 +413,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -509,6 +515,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -584,6 +591,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -658,6 +666,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -715,6 +724,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "adaptive"
@@ -790,6 +800,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 131072,
+      "contextWindow": 1000000,
       "inferenceProfiles": [
         {
           "type": "global",
@@ -859,6 +870,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 5120,
+      "contextWindow": 300000,
       "inferenceProfiles": [
         {
           "type": "regional-us",
@@ -916,6 +928,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 5120,
+      "contextWindow": 300000,
       "inferenceProfiles": [
         {
           "type": "regional-us",
@@ -973,6 +986,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 64000,
+      "contextWindow": 1000000,
       "inferenceProfiles": [
         {
           "type": "regional-us",
@@ -1012,6 +1026,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 5120,
+      "contextWindow": 128000,
       "inferenceProfiles": [
         {
           "type": "regional-us",
@@ -1069,6 +1084,7 @@
       "category": "text",
       "toolUse": false,
       "maxTokensLimit": 32768,
+      "contextWindow": 128000,
       "inferenceProfiles": [
         {
           "type": "regional-us",
@@ -1251,6 +1267,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1050000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "enabled"
@@ -1303,6 +1320,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 131072,
+      "contextWindow": 1000000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "enabled"
@@ -1355,6 +1373,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 128000,
+      "contextWindow": 1050000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "enabled"
@@ -1511,6 +1530,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 16384,
+      "contextWindow": 128000,
       "supportsThinking": false,
       "inferenceProfiles": [
         {
@@ -1534,6 +1554,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 16384,
+      "contextWindow": 128000,
       "supportsThinking": false,
       "inferenceProfiles": [
         {
@@ -1557,6 +1578,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 16384,
+      "contextWindow": 1000000,
       "supportsThinking": false,
       "inferenceProfiles": [
         {
@@ -1654,6 +1676,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 32768,
+      "contextWindow": 500000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "enabled"
@@ -1718,6 +1741,7 @@
       "category": "text",
       "toolUse": true,
       "maxTokensLimit": 32768,
+      "contextWindow": 500000,
       "supportsThinking": true,
       "supportedThinkingTypes": [
         "enabled"

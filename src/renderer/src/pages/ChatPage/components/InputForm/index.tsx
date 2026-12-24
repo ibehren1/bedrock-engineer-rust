@@ -6,6 +6,11 @@ import { DirectorySelector } from './DirectorySelector'
 import { SandboxButton } from './SandboxButton'
 import { MemoryToggle, type MemoryToggleProps } from './MemoryToggle'
 import { ChatGrantsButtons, type ChatGrantsButtonsProps } from './ChatGrantsButtons'
+import {
+  ContextNearlyFullNotice,
+  ContextUsageIndicator,
+  type ContextUsageIndicatorProps
+} from './ContextUsageIndicator'
 import type { ChatSandboxStatus } from '../../hooks/useChatSandbox'
 import type { ChatAttachment } from '../../hooks/useChatAttachments'
 import { SendMsgKey } from '@/types/agent-chat'
@@ -76,6 +81,8 @@ type InputFormProps = {
   memoryToggle?: MemoryToggleProps
   /** The chat's agents and knowledge bases buttons. */
   chatGrants?: ChatGrantsButtonsProps
+  /** How full the context is, with the Compact action; hidden when not given. */
+  contextUsage?: ContextUsageIndicatorProps
 }
 
 export const InputForm: React.FC<InputFormProps> = ({
@@ -103,7 +110,8 @@ export const InputForm: React.FC<InputFormProps> = ({
   terminal,
   attachments,
   memoryToggle,
-  chatGrants
+  chatGrants,
+  contextUsage
 }) => {
   const [isComposing, setIsComposing] = useState(false)
   const { t } = useTranslation()
@@ -204,6 +212,7 @@ export const InputForm: React.FC<InputFormProps> = ({
             )}
             {hasMessages && (
               <>
+                {contextUsage && <ContextUsageIndicator {...contextUsage} />}
                 {onExportChat && (
                   <button
                     title={t('Export chat to Markdown')}
@@ -250,10 +259,12 @@ export const InputForm: React.FC<InputFormProps> = ({
           </div>
         </div>
 
+        {hasMessages && contextUsage && <ContextNearlyFullNotice {...contextUsage} />}
+
         <TextArea
           value={userInput}
           onChange={onChange}
-          disabled={loading}
+          disabled={loading || !!contextUsage?.isCompacting}
           onSubmit={(userInput, attachedImages) => onSubmit(userInput, attachedImages)}
           isComposing={isComposing}
           setIsComposing={setIsComposing}

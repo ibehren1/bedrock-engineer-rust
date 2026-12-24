@@ -1,5 +1,7 @@
 import { IdentifiableMessage } from '@/types/chat/message'
-import React, { memo, useCallback, useRef } from 'react'
+import React, { memo, useCallback, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { TbFold } from 'react-icons/tb'
 import { ChatMessage } from './Message'
 import { SelectionCopyToolbar } from './SelectionCopyToolbar'
 import AILogo from '@renderer/assets/images/icons/bedrock-color.png'
@@ -59,6 +61,60 @@ const LoadingMessage = memo(function LoadingMessage({
   )
 })
 
+/** A collapsible header over a run of compacted messages (shown dimmed when expanded). */
+function CompactedGroupHeader({
+  count,
+  open,
+  onToggle
+}: {
+  count: number
+  open: boolean
+  onToggle: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-2 text-xs text-ink-muted">
+      <div className="flex-1 border-t border-dashed border-subtle" />
+      <TbFold className="shrink-0" />
+      <span title={t('compaction.compactedGroupHint')}>
+        {t('compaction.compactedGroup', { count })}
+      </span>
+      <button type="button" onClick={onToggle} className="text-accent hover:underline">
+        {open ? t('compaction.hide') : t('compaction.show')}
+      </button>
+      <div className="flex-1 border-t border-dashed border-subtle" />
+    </div>
+  )
+}
+
+/** The compaction summary: a card the model reads in place of the messages before it. */
+function SummaryCard({ message, reasoning }: { message: IdentifiableMessage; reasoning: boolean }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const count = message.metadata?.compactionSummary?.compactedCount ?? 0
+  return (
+    <div className="rounded-container border border-subtle bg-surface px-3 py-2">
+      <div className="flex items-center gap-2 text-sm">
+        <TbFold className="text-accent shrink-0" />
+        <span className="font-medium text-ink">{t('compaction.summaryTitle')}</span>
+        <span className="text-xs text-ink-muted">{t('compaction.summarySubtitle', { count })}</span>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="ml-auto text-xs text-accent hover:underline"
+        >
+          {open ? t('compaction.hide') : t('compaction.show')}
+        </button>
+      </div>
+      {open && (
+        <div className="mt-2">
+          <ChatMessage message={message} reasoning={reasoning} isLast={false} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 // MessageListコンポーネントを定義
 const MessageListBase: React.FC<MessageListProps> = ({
   messages,
@@ -80,22 +136,69 @@ const MessageListBase: React.FC<MessageListProps> = ({
 
   const listRef = useRef<HTMLDivElement>(null)
 
+  // Expanded groups of compacted messages, keyed by the index of their first message.
+  const [openGroups, setOpenGroups] = useState<Set<number>>(new Set())
+  const groupStart = (index: number) => {
+    let i = index
+    while (i > 0 && messages[i - 1].metadata?.compacted) i--
+    return i
+  }
+  const toggleGroup = (start: number) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(start)) next.delete(start)
+      else next.add(start)
+      return next
+    })
+
   return (
     <div className="flex flex-col gap-4" ref={listRef}>
       <SelectionCopyToolbar containerRef={listRef} />
       {messages.map((message, index) => {
+        const compacted = message.metadata?.compacted === true
+        const startsGroup = compacted && (index === 0 || !messages[index - 1].metadata?.compacted)
+        let groupCount = 0
+        if (startsGroup) {
+          for (let i = index; i < messages.length && messages[i].metadata?.compacted; i++) {
+            groupCount++
+          }
+        }
+        // The first message of a group carries its header; hidden ones render nothing else.
+        const groupOpen = compacted && openGroups.has(groupStart(index))
+        if (message.metadata?.compactionSummary && !compacted) {
+          return (
+            <React.Fragment key={message.id || index}>
+              <SummaryCard message={message} reasoning={reasoning} />
+            </React.Fragment>
+          )
+        }
         // Divider at each user <-> assistant boundary (role changes from
         // the previous message).
-        const showDivider = index > 0 && messages[index - 1].role !== message.role
+        const showDivider =
+          index > 0 &&
+          messages[index - 1].role !== message.role &&
+          !startsGroup &&
+          !messages[index - 1].metadata?.compactionSummary
         return (
           <React.Fragment key={message.id || index}>
-            {showDivider && <hr className="hr-accent my-2" />}
-            <ChatMessage
-              message={message}
-              reasoning={reasoning}
-              isLast={index === messages.length - 1}
-              onDeleteMessage={deleteMessage ? handleDeleteMessage(index) : undefined}
-            />
+            {startsGroup && (
+              <CompactedGroupHeader
+                count={groupCount}
+                open={groupOpen}
+                onToggle={() => toggleGroup(index)}
+              />
+            )}
+            {(!compacted || groupOpen) && (
+              <div className={compacted ? 'opacity-60' : undefined}>
+                {showDivider && <hr className="hr-accent my-2" />}
+                <ChatMessage
+                  message={message}
+                  reasoning={reasoning}
+                  isLast={index === messages.length - 1}
+                  onDeleteMessage={deleteMessage ? handleDeleteMessage(index) : undefined}
+                />
+              </div>
+            )}
           </React.Fragment>
         )
       })}

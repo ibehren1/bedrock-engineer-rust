@@ -7,6 +7,17 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2026-12-24
+
+- The chat now shows how full the model's context is: a small ring with a percentage above the
+  message box, amber from 80% and red from 95%, where a notice suggests compacting. Hover it to see
+  the tokens in use out of the model's window and what sending that context with your next message
+  costs, with the prompt cache and without it. Click it and choose **Compact** to have the model
+  summarize the earlier messages: from then on it reads the summary instead of them, so long chats
+  can keep going and cost less per message. The earlier messages aren't deleted; they stay in the
+  chat, collapsed under a "compacted" line, and in the chat history. Compacting is listed as
+  **Chat compaction** on the Accounting page.
+
 ### 2026-12-21
 
 - **Claude Opus 5.6** and **Claude Sonnet 5.6**, Anthropic's newest Opus and Sonnet, are now in the

@@ -429,6 +429,41 @@ fn update_and_delete_message() {
 }
 
 #[test]
+fn compact_messages_marks_by_id_and_inserts_summary() {
+    let d = electron_user_data();
+    let m = ChatSessionManager::new(d.path()).unwrap();
+    let before: Vec<String> = m.get_session(RICH).unwrap()["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(before.len(), 4);
+    let summary = json!({"id": "sum", "role": "user", "content": [{"text": "gist"}],
+        "metadata": {"compactionSummary": {"compactedCount": 2, "createdAt": 1}}});
+    m.compact_messages(
+        RICH,
+        &[before[0].clone(), before[1].clone(), "not-there".into()],
+        summary,
+        Some(&before[2]),
+    );
+    let s = m.get_session(RICH).unwrap();
+    let msgs = s["messages"].as_array().unwrap();
+    assert_eq!(msgs.len(), 5);
+    assert_eq!(msgs[0]["metadata"]["compacted"], true);
+    assert_eq!(msgs[1]["metadata"]["compacted"], true);
+    assert_eq!(msgs[2]["id"], "sum");
+    assert_eq!(msgs[3]["id"], before[2].as_str());
+    assert!(msgs[3]["metadata"].get("compacted").is_none());
+    assert_eq!(m.metadata()[RICH]["messageCount"], 5);
+
+    // No (or an unknown) anchor appends the summary.
+    m.compact_messages(RICH, &[], json!({"id": "sum2"}), Some("gone"));
+    let s = m.get_session(RICH).unwrap();
+    assert_eq!(s["messages"].as_array().unwrap().last().unwrap()["id"], "sum2");
+}
+
+#[test]
 fn invalid_message_index_is_noop() {
     let d = electron_user_data();
     let m = ChatSessionManager::new(d.path()).unwrap();

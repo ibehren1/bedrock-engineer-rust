@@ -46,6 +46,16 @@ export type ChatHistoryApi = {
     updatedMessage: ChatMessage
   ): Promise<void>
   deleteMessage(sessionId: string, messageIndex: number): Promise<void>
+  /**
+   * Mark the messages with these ids compacted (kept, no longer sent to the model) and insert
+   * the summary before `beforeId` (at the end when omitted or not found).
+   */
+  compactMessages(
+    sessionId: string,
+    compactedIds: string[],
+    summary: ChatMessage,
+    beforeId?: string
+  ): Promise<void>
   setUseMemoryItems(sessionId: string, value: boolean): Promise<void>
   /** Save the agents and knowledge bases on for the chat. */
   setMentionGrants(sessionId: string, grants: MentionGrants): Promise<void>

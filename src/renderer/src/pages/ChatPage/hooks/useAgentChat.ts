@@ -8,7 +8,16 @@ import type {
 } from '@aws-sdk/client-bedrock-runtime'
 import { ToolState } from '@/types/agent-chat'
 import { generateMessageId } from '@/types/chat/metadata'
-import { StreamChatCompletionProps, streamChatCompletion } from '@renderer/lib/api'
+import { StreamChatCompletionProps, converse, streamChatCompletion } from '@renderer/lib/api'
+import {
+  applyCompaction,
+  buildModelMessages,
+  COMPACTION_SYSTEM_PROMPT,
+  compactionRequestText,
+  compactionSplit,
+  makeSummaryMessage,
+  transcriptForSummary
+} from '@renderer/lib/compaction'
 import type { UsageFeature } from '@/types/usage'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
@@ -35,7 +44,7 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useLightProcessingModel } from '@renderer/lib/modelSelection'
 import { useAgentTools } from './useAgentTools'
-import { getThinkingSupportedModelIds } from '@common/models/models'
+import { clampMaxTokensToModelLimit, getThinkingSupportedModelIds } from '@common/models/models'
 
 import { AttachedImage } from '../components/InputForm/TextArea'
 import { ChatMessage } from '@/types/chat/history'
@@ -299,7 +308,8 @@ export const useAgentChat = (
     addMessage,
     updateSessionTitle,
     setActiveSession,
-    deleteMessage
+    deleteMessage,
+    compactMessages
   } = useChatHistory()
 
   // 通信を中断し、不完全なtoolUse/toolResultペアを削除する関数
@@ -554,7 +564,10 @@ export const useAgentChat = (
       const supportsThinking = thinkingSupportedModelIds.some((id) => modelId.includes(id))
 
       // Context長に基づいてメッセージを制限
-      let limitedMessages = removeTraces(limitContextLength(currentMessages, contextLength))
+      // Compacted messages stay in the chat but the model gets their summary instead.
+      let limitedMessages = removeTraces(
+        limitContextLength(buildModelMessages(currentMessages), contextLength)
+      )
 
       // モデルがthinkingをサポートしていない場合、reasoningContentを除外
       if (!supportsThinking) {
@@ -1331,6 +1344,11 @@ export const useAgentChat = (
       return toast.error('Please select a model')
     }
 
+    // The summary replaces the earlier messages when it lands; a turn now would race it.
+    if (compactingKey !== null && compactingKey === runKey) {
+      return toast.error(t('compaction.busy'))
+    }
+
     // Fold this message's @mentions into the chat's grants: a mention turns its agent or
     // knowledge base on for the rest of the chat, `disable @Name` turns it off. enabledTools
     // stays the static spec, so this builds the turn's own tool config.
@@ -1565,6 +1583,99 @@ export const useAgentChat = (
     setCurrentSessionId(newSessionId)
   }, [modelId, systemPrompt, createSession])
 
+  // The chat whose compaction is running (one at a time per hook).
+  const [compactingKey, setCompactingKey] = useState<string | null>(null)
+
+  /**
+   * Summarize the earlier part of the chat and swap it for the summary, for the model only:
+   * the earlier messages stay in the chat and its history, marked compacted. Uses the chat's
+   * own model, which already holds this context. Returns whether it compacted.
+   */
+  const compactChat = useCallback(async (): Promise<boolean> => {
+    const key = runKey
+    const sessionAtStart = currentSessionId
+    if (getRunState(key).loading || compactingKey) return false
+    const current = getRunState(key).messages
+    const cut = compactionSplit(current)
+    if (cut < 0) {
+      toast(t('compaction.nothingToCompact'))
+      return false
+    }
+    setCompactingKey(key)
+    try {
+      const toSummarize = removeTraces(buildModelMessages(current.slice(0, cut)))
+      const response = await converse({
+        modelId,
+        system: [{ text: COMPACTION_SYSTEM_PROMPT }],
+        disableThinking: true,
+        usageContext: { feature: 'compact', agentId, sessionId: sessionAtStart },
+        inferenceConfig: {
+          maxTokens: clampMaxTokensToModelLimit(modelId, 16000),
+          temperature: 0.2
+        },
+        messages: [
+          {
+            role: 'user',
+            content: [{ text: compactionRequestText(transcriptForSummary(toSummarize)) }]
+          }
+        ]
+      })
+      const content = response?.output?.message?.content
+      const summaryText = Array.isArray(content)
+        ? content
+            .map((b: ContentBlock) => b.text ?? '')
+            .join('')
+            .trim()
+        : ''
+      if (!summaryText) {
+        const reason = typeof response?.message === 'string' ? response.message : undefined
+        throw new Error(reason || t('compaction.emptySummary'))
+      }
+      // The chat may have changed while the summary was written (a message deleted, say):
+      // apply the cut to what is there now, by message identity.
+      const latest = getRunState(key).messages
+      const boundary = current[cut]
+      let latestCut = boundary ? latest.indexOf(boundary) : current.length
+      if (latestCut < 0) latestCut = Math.min(cut, latest.length)
+      const compactedCount = latest.slice(0, latestCut).filter((m) => !m.metadata?.compacted).length
+      const summary = makeSummaryMessage(
+        generateMessageId(),
+        summaryText,
+        compactedCount,
+        latest.slice(latestCut)
+      )
+      setRunMessages(key, applyCompaction(latest, latestCut, summary))
+      // The cache point index pointed into the old message list.
+      setLastCachePoint(key, undefined)
+      if (enableHistory && sessionAtStart) {
+        const compactedIds = latest
+          .slice(0, latestCut)
+          .map((m) => m.id)
+          .filter((id): id is string => !!id)
+        await compactMessages(
+          sessionAtStart,
+          compactedIds,
+          {
+            id: summary.id!,
+            role: 'user',
+            content: summary.content!,
+            timestamp: summary.timestamp!,
+            metadata: { modelId, compactionSummary: summary.metadata!.compactionSummary }
+          },
+          latest[latestCut]?.id
+        )
+      }
+      toast.success(t('compaction.done', { count: compactedCount }))
+      return true
+    } catch (error: any) {
+      console.error('Compaction failed:', error)
+      toast.error(t('compaction.failed', { error: error?.message ?? String(error) }))
+      return false
+    } finally {
+      setCompactingKey(null)
+    }
+  }, [runKey, currentSessionId, compactingKey, modelId, agentId, enableHistory, compactMessages, t])
+
   // 軽量処理用モデルIDを取得
   const { getLightModelId } = useLightProcessingModel()
 
@@ -1674,6 +1785,10 @@ export const useAgentChat = (
     delegationAvailable: hasInvokeAgentTool(enabledTools),
     setCurrentSessionId: setSession, // 中断処理付きのセッション切り替え関数を返す
     clearChat,
+    /** Summarize the earlier messages for the model (they stay visible, marked compacted). */
+    compactChat,
+    /** A compaction of the visible chat is running. */
+    isCompacting: compactingKey !== null && compactingKey === runKey,
     stopGeneration // 停止ボタン用の関数をエクスポート
   }
 }

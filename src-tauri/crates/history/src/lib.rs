@@ -767,6 +767,51 @@ impl ChatSessionManager {
         });
     }
 
+    /// `compactMessages`: mark the messages with an id in `compacted_ids` as compacted
+    /// (`metadata.compacted = true`; they stay in the file and the chat, but are no longer sent to
+    /// the model) and insert `summary` before the message with id `before_id`, or at the end when
+    /// that is `None` or not found. By id rather than index: the renderer's list can hold
+    /// messages that were never saved (timeouts, errors).
+    pub fn compact_messages(
+        &self,
+        session_id: &str,
+        compacted_ids: &[String],
+        summary: Value,
+        before_id: Option<&str>,
+    ) {
+        let Some(mut session) = self.read_session_file(session_id) else {
+            return;
+        };
+        let Some(messages) = messages_mut(&mut session) else {
+            return;
+        };
+        let ids: std::collections::HashSet<&str> =
+            compacted_ids.iter().map(String::as_str).collect();
+        let id_of = |m: &Value| m.get("id").and_then(Value::as_str).map(str::to_owned);
+        for m in messages.iter_mut() {
+            if !id_of(m).is_some_and(|id| ids.contains(id.as_str())) {
+                continue;
+            }
+            let Some(obj) = m.as_object_mut() else {
+                continue;
+            };
+            let meta = obj.entry("metadata").or_insert_with(|| json!({}));
+            if !meta.is_object() {
+                *meta = json!({});
+            }
+            if let Some(meta) = meta.as_object_mut() {
+                meta.insert("compacted".into(), json!(true));
+            }
+        }
+        let at = before_id
+            .and_then(|b| messages.iter().position(|m| id_of(m).as_deref() == Some(b)))
+            .unwrap_or(messages.len());
+        messages.insert(at, summary);
+        set_updated_at(&mut session);
+        self.write_session_file(session_id, &session);
+        self.update_metadata(session_id, &session);
+    }
+
     fn edit_message(
         &self,
         session_id: &str,

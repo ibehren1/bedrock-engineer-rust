@@ -16,6 +16,7 @@ import { AttachedImage } from './components/InputForm/TextArea'
 import { HistorySidebar } from './components/HistorySidebar'
 import { SystemPromptView } from './modals/useSystemPromptModal'
 import { TokenAnalyticsView, calculateAnalytics } from './components/TokenAnalyticsView'
+import { contextSendCost, contextUsage } from '@renderer/lib/compaction'
 import { TodoListView, useTodoList } from './components/TodoListView'
 import { HostCommandApprovalModal } from './modals/HostCommandApprovalModal'
 import { useChatSandbox } from './hooks/useChatSandbox'
@@ -149,6 +150,8 @@ export default function ChatPage() {
     currentSessionId,
     setCurrentSessionId,
     clearChat,
+    compactChat,
+    isCompacting,
     setMessages,
     stopGeneration,
     mentionGrants,
@@ -348,6 +351,37 @@ export default function ChatPage() {
       toast.error(error instanceof Error ? error.message : String(error))
     }
   }, [openSandboxFolder])
+
+  const handleCompactChat = useCallback(() => {
+    if (window.confirm(`${t('compaction.confirmTitle')}\n\n${t('compaction.confirmBody')}`)) {
+      void compactChat()
+    }
+  }, [compactChat, t])
+
+  // How full the context is and what sending it costs, for the input bar's indicator. Keyed on
+  // the figures, not the message list, so streaming a reply doesn't re-render the input bar.
+  const usage = useMemo(
+    () =>
+      activeModelId && messages.length > 0 ? contextUsage(messages, activeModelId) : undefined,
+    [messages, activeModelId]
+  )
+  const usageKey = usage
+    ? `${usage.usedTokens}/${usage.cachedTokens}/${usage.windowTokens}/${usage.estimated}`
+    : ''
+  const contextUsageProps = useMemo(
+    () =>
+      usage && activeModelId
+        ? {
+            usage,
+            cost: contextSendCost(usage, activeModelId),
+            onCompact: handleCompactChat,
+            isCompacting,
+            disabled: loading
+          }
+        : undefined,
+    // `usage` is a new object with every message; `usageKey` is what decides.
+    [usageKey, activeModelId, handleCompactChat, isCompacting, loading]
+  )
 
   // クリアハンドラをuseCallbackでメモ化
   const handleClearChat = useCallback(() => {
@@ -920,6 +954,7 @@ export default function ChatPage() {
               <InputFormContainer
                 ref={inputFormRef}
                 loading={loading}
+                contextUsage={contextUsageProps}
                 projectPath={projectPath}
                 sendMsgKey={sendMsgKey}
                 onSubmit={onSubmit}

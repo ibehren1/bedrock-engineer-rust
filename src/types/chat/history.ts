@@ -1,5 +1,6 @@
 import { ConversationRole, ContentBlock } from '@aws-sdk/client-bedrock-runtime'
 import { ToolState } from '../agent-chat'
+import type { CompactionSummaryInfo } from './message'
 
 type AttachedImage = {
   file: File
@@ -17,6 +18,8 @@ export interface ChatMessage {
     tools?: ToolState[]
     images?: AttachedImage[]
     converseMetadata?: Record<string, any> // BedrockのConverseStreamMetadataEvent型のデータを保存するフィールド
+    compacted?: boolean
+    compactionSummary?: CompactionSummaryInfo
   }
 }
 

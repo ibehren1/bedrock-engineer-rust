@@ -38,6 +38,13 @@ interface ChatHistoryContextType {
     updatedMessage: ChatMessage
   ) => Promise<void>
   deleteMessage: (sessionId: string, messageIndex: number) => Promise<void>
+  /** Persist a compaction: mark messages compacted and insert the summary before `beforeId`. */
+  compactMessages: (
+    sessionId: string,
+    compactedIds: string[],
+    summary: ChatMessage,
+    beforeId?: string
+  ) => Promise<void>
   /** Persist the chat's "Use Memory Items" checkbox. */
   setUseMemoryItems: (sessionId: string, value: boolean) => Promise<void>
   setMentionGrants: (sessionId: string, grants: MentionGrants) => Promise<void>
@@ -250,6 +257,19 @@ export const ChatHistoryProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [loadSessions]
   )
 
+  const compactMessages = useCallback(
+    async (
+      sessionId: string,
+      compactedIds: string[],
+      summary: ChatMessage,
+      beforeId?: string
+    ): Promise<void> => {
+      await window.chatHistory.compactMessages(sessionId, compactedIds, summary, beforeId)
+      loadSessions()
+    },
+    [loadSessions]
+  )
+
   const setUseMemoryItems = useCallback(
     (sessionId: string, value: boolean): Promise<void> =>
       window.chatHistory.setUseMemoryItems(sessionId, value),
@@ -332,6 +352,7 @@ export const ChatHistoryProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setActiveSession,
     updateMessageContent,
     deleteMessage,
+    compactMessages,
     setUseMemoryItems,
     setMentionGrants,
     addTouchedFiles,
