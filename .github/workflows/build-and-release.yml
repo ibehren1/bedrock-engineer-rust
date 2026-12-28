@@ -79,7 +79,7 @@ jobs:
           key: ${{ matrix.os }}
 
       - name: Install cargo-about and cargo-audit
-        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-about,cargo-audit
 
@@ -322,7 +322,7 @@ jobs:
 
       - name: Create GitHub Release
         if: steps.check-tag.outputs.skip != 'true'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: v${{ env.VERSION }}
           name: v${{ env.VERSION }}
