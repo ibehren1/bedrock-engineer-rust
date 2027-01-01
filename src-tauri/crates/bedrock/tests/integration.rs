@@ -74,6 +74,64 @@ async fn converse_stream_smoke() {
     assert!(events.iter().any(|e| e.get("metadata").is_some()));
 }
 
+/// A thinking block replayed under a different system prompt must not fail the request
+/// ("The block is bound to a different conversation"). Model: `BEDROCK_TEST_THINKING_MODEL_ID`
+/// (default `us.anthropic.claude-sonnet-5-6`, which checks this for every account).
+#[tokio::test]
+#[ignore = "requires AWS credentials"]
+async fn thinking_survives_a_changed_system_prompt() {
+    let region = std::env::var("AWS_REGION").unwrap_or_else(|_| "us-west-2".into());
+    let model_id = std::env::var("BEDROCK_TEST_THINKING_MODEL_ID")
+        .unwrap_or_else(|_| "us.anthropic.claude-sonnet-5-6".into());
+    let settings = ConverseSettings {
+        aws: aws_from_env(&region),
+        inference_params: InferenceConfig {
+            max_tokens: Some(4096),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let question = json!({ "role": "user", "content": [{ "text":
+        "How many positive integers below 1000 are divisible by 7 or 11 but not by 13? Work it out carefully, then give only the number." }] });
+    let request = |system: &str, messages: serde_json::Value| -> ConverseRequest {
+        serde_json::from_value(json!({
+            "modelId": model_id, "system": [{ "text": system }], "messages": messages
+        }))
+        .unwrap()
+    };
+    let service = ConverseService::default();
+    let first = service
+        .converse(
+            &settings,
+            &request("You are helpful. Date: 2026-12-31.", json!([question])),
+            &CancellationToken::new(),
+        )
+        .await
+        .expect("first turn failed");
+    let answer = first["output"]["message"].clone();
+    assert!(
+        answer["content"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b.get("reasoningContent").is_some()),
+        "the model returned no thinking, so this run proves nothing: {answer}"
+    );
+    let follow_up = json!({ "role": "user", "content": [{ "text": "Thanks. Say done." }] });
+    let second = service
+        .converse(
+            &settings,
+            &request(
+                "You are helpful. Date: 2027-01-01.",
+                json!([question, answer, follow_up]),
+            ),
+            &CancellationToken::new(),
+        )
+        .await
+        .expect("the replayed thinking was rejected");
+    println!("{second:#}");
+}
+
 /// `TEST_REGIONS` of the TS test.
 const TEST_REGIONS: [&str; 14] = [
     "us-east-1",

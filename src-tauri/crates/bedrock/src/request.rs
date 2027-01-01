@@ -262,6 +262,8 @@ fn log_empty_text_fields(messages: &[Value]) {
 /// 5. thinking-capable models with thinking on (and not disabled, not forcing a tool): `thinking`
 ///    field (enabled+budget or adaptive per model support),
 ///    `temperature = 1`, no `topP`;
+///    then, for Claude models that bind thinking to the conversation before it and a history that
+///    holds thinking: ask Bedrock to drop blocks that no longer match instead of failing;
 /// 6. OpenAI GPT-6 and xAI Grok: no sampling fields, `reasoning.effort` from the budget;
 /// 7. Kimi K3 and the Claude models that deprecated sampling (Claude 5 family): no sampling
 ///    fields; Amazon Ergo: no sampling fields;
@@ -375,6 +377,20 @@ pub fn prepare_request(
         tracing::debug!(model_id, thinking_type, "Enabling Thinking Mode");
     }
 
+    // The system prompt and tools legitimately change during a chat (date, chat folder, mentioned
+    // knowledge bases, tool selection), which invalidates the thinking signed before the change.
+    // Omitting `thinking` runs adaptive on these models anyway, so setting it here is not a change.
+    let keeps_forced_tool = forces_tool_use && !is_fable5;
+    if binds_thinking_to_prefix(model_id) && !keeps_forced_tool && has_reasoning(&messages) {
+        additional = Some(json!({
+            "thinking": {
+                "type": "adaptive",
+                "block_binding": { "prefix_mismatch_behavior": "drop_block" }
+            },
+            "anthropic_beta": [THINKING_BINDING_BETA]
+        }));
+    }
+
     if is_reasoning_effort {
         inference.temperature = None;
         inference.top_p = None;
@@ -452,6 +468,36 @@ fn rejects_sampling_params(model_id: &str) -> bool {
     SAMPLING_DEPRECATED_CLAUDE
         .iter()
         .any(|base| model_id.contains(base))
+}
+
+/// Beta that allows `thinking.block_binding` in the request.
+const THINKING_BINDING_BETA: &str = "thinking-binding-controls-2026-08-01";
+
+/// Claude models that check each replayed thinking block against the system prompt, tools and
+/// messages it was produced with, and can reject the request when any of them changed.
+const PREFIX_BOUND_THINKING_CLAUDE: &[&str] = &[
+    "claude-fable-5-1",
+    "claude-fable-5-2",
+    "claude-opus-5-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
+    "claude-haiku-5-5",
+];
+
+fn binds_thinking_to_prefix(model_id: &str) -> bool {
+    PREFIX_BOUND_THINKING_CLAUDE
+        .iter()
+        .any(|base| model_id.contains(base))
+}
+
+/// True when any message replays a thinking block.
+fn has_reasoning(messages: &[Value]) -> bool {
+    messages
+        .iter()
+        .filter_map(|m| m.get("content").and_then(Value::as_array))
+        .flatten()
+        .any(|block| block.get("reasoningContent").is_some())
 }
 
 /// Thinking budget -> reasoning effort for reasoning-effort models.
@@ -724,6 +770,51 @@ mod tests {
         assert_eq!(p.tool_config.unwrap()["toolChoice"], json!({ "auto": {} }));
         assert_eq!(p.inference_config.temperature, Some(1.0));
         assert_eq!(p.inference_config.top_p, None);
+    }
+
+    fn with_reasoning(model_id: &str) -> ConverseRequest {
+        let mut r = req(model_id);
+        r.messages.push(json!({ "role": "assistant", "content": [
+            { "reasoningContent": { "reasoningText": { "text": "", "signature": "sig" } } },
+            { "text": "hello" }
+        ] }));
+        r.messages
+            .push(json!({ "role": "user", "content": [{ "text": "more" }] }));
+        r
+    }
+
+    #[test]
+    fn replayed_thinking_is_dropped_when_the_conversation_changed() {
+        let expected = Some(json!({
+            "thinking": {
+                "type": "adaptive",
+                "block_binding": { "prefix_mismatch_behavior": "drop_block" }
+            },
+            "anthropic_beta": ["thinking-binding-controls-2026-08-01"]
+        }));
+        for model in [
+            "global.anthropic.claude-sonnet-5-6",
+            "us.anthropic.claude-opus-5-6",
+            "us.anthropic.claude-sonnet-5-5",
+            "us.anthropic.claude-opus-5-5",
+            "global.anthropic.claude-haiku-5-5",
+            "us.anthropic.claude-fable-5-2",
+        ] {
+            // These models think even with thinking off in the settings, so the check still runs.
+            for thinking in [None, Some(("disabled", None)), Some(("adaptive", None))] {
+                let p = prepare_request(&with_reasoning(model), &settings(thinking), &NoInfo);
+                assert_eq!(p.additional_model_request_fields, expected, "{model}");
+            }
+            // No thinking in the history: nothing to drop, so no beta is sent.
+            let p = prepare_request(&req(model), &settings(None), &NoInfo);
+            let fields = p.additional_model_request_fields.unwrap_or_default();
+            assert!(fields.get("anthropic_beta").is_none(), "{model}");
+        }
+        // Models without the check are left alone.
+        for model in ["us.anthropic.claude-opus-5", "us.anthropic.claude-sonnet-5"] {
+            let p = prepare_request(&with_reasoning(model), &settings(None), &NoInfo);
+            assert_eq!(p.additional_model_request_fields, None, "{model}");
+        }
     }
 
     #[test]

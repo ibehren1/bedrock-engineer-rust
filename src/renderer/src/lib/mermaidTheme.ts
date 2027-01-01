@@ -191,10 +191,9 @@ export const initMermaid = (): void => {
     // syntax error が dom node に勝手に追加されないようにする
     // https://github.com/mermaid-js/mermaid/pull/4359
     suppressErrorRendering: true,
-    // HTML labels stay on, but mermaid strips scripts and event handlers from them (DOMPurify):
-    // the SVG is injected into the app's own document, so 'loose' would let a diagram run code.
+    // The SVG is injected into the app's own document, so 'loose' would let a diagram run code.
+    // Labels are SVG text: mermaid 13 draws HTML ones only with a plugin, which is not installed.
     securityLevel: 'antiscript',
-    htmlLabels: true,
     // Tighter than mermaid's defaults (50 / 50 / 15) so diagrams take less room in the chat
     // column; together with re-orienting lopsided flowcharts (mermaidLayout) this keeps most
     // of them readable without scrolling.

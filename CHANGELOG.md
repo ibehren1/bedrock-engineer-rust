@@ -7,6 +7,30 @@ dated section here for anything user-visible.
 See the [README](./README.md#whats-different-in-this-fork) for a feature-by-feature
 overview of the fork with screenshots.
 
+### 2027-01-01
+
+- Switching an existing chat to Claude Sonnet 5.6 or another recent Claude model no longer fails with
+  "Invalid `signature` in `thinking` block. The block is bound to a different conversation." These
+  models only accept their earlier thinking while the system prompt and tools stay exactly the same,
+  and both can change during a chat (the date, the chat's folder, the tools you turn on). The app now
+  has Bedrock leave out the thinking that no longer matches and carry on; your messages, the answers
+  and the tool results are still sent in full.
+- The interface's libraries (the AWS SDKs, the charts, the emoji picker, the animations, the
+  translations, the page router and the icon sets) are updated to their latest minor releases.
+- The app's built-in fonts (Inter, Geist, Geist Mono and JetBrains Mono) are updated and cover more
+  characters, so fewer symbols fall back to a system font.
+- Security update: on Linux, the library the app talks to the desktop with (D-Bus) is updated for
+  messages that could cut the app off from the desktop, use up its memory or make it hang. The other
+  libraries the app's backend is built from get their latest compatible releases too.
+- Diagrams in chat are drawn by Mermaid 13, a rewrite of the diagram library. They are more compact,
+  link labels sit in small boxes, and formulas and bold or italic text in labels still work. Other
+  HTML in a label, such as an image, is no longer drawn.
+- Form controls are drawn by Flowbite 5. Colors, borders and corners stay as they were; the tick in
+  checkboxes is a little thinner and the dot in radio buttons a little smaller. The few controls and
+  sliders that were always blue now follow the accent color of the theme you chose.
+- The backend's own libraries (the AWS SDKs, the MCP client, the readers for spreadsheets and Office
+  documents, the folder watcher and screen capture) are updated to newer releases.
+
 ### 2026-12-24
 
 - The chat now shows how full the model's context is: a small ring with a percentage above the

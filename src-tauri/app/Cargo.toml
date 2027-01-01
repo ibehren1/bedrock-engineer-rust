@@ -26,7 +26,7 @@ tools = { path = "../crates/tools" }
 agents = { path = "../crates/agents" }
 mcp = { path = "../crates/mcp" }
 sha2 = "=0.11.3"
-uuid = { version = "=1.29.3", features = ["v4"] }
+uuid = { version = "=1.30.1", features = ["v4"] }
 attachments = { path = "../crates/attachments" }
 docker = { path = "../crates/docker" }
 background = { path = "../crates/background" }
@@ -36,15 +36,15 @@ local_terminal = { path = "../crates/local_terminal" }
 knowledge = { path = "../crates/knowledge" }
 usage = { path = "../crates/usage" }
 chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
-tokio = { version = "=1.54.2", features = ["rt", "sync", "macros", "time", "process"] }
-reqwest = "=0.13.5"
+tokio = { version = "=1.55.1", features = ["rt", "sync", "macros", "time", "process"] }
+reqwest = "=0.13.6"
 async-trait = "=0.1.92"
 tauri-plugin-notification = "=2.8.1"
 tauri-plugin-dialog = "=2.9.0"
 tauri-plugin-opener = "=2.7.3"
 tauri-plugin-single-instance = "=2.5.5"
 tauri-plugin-updater = { version = "=2.14.1", default-features = false, features = ["rustls-tls", "system-proxy"] }
-aws-sdk-s3 = { version = "=1.166.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
+aws-sdk-s3 = { version = "=1.168.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
 anyhow = "=1.0.105"
 base64 = "=0.23.1"
 percent-encoding = "=2.3.2"
@@ -69,7 +69,7 @@ gtk = "=0.19.0"
 webkit2gtk = { version = "=3.1.0", features = ["v2_38"] }
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-notify-rust = "=4.19.0"
+notify-rust = "=4.19.1"
 
 [dev-dependencies]
 tempfile.workspace = true

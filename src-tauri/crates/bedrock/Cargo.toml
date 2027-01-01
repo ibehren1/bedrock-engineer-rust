@@ -10,20 +10,20 @@ models = { path = "../models" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-aws-config = { version = "=1.15.0", features = ["behavior-version-latest"] }
-aws-sdk-bedrockruntime = { version = "=1.161.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-bedrock = { version = "=1.174.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-bedrockagentruntime = { version = "=1.159.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-translate = { version = "=1.127.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-s3 = { version = "=1.166.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
-aws-smithy-types = { version = "=1.10.0", features = ["http-body-1-x"] }
-aws-smithy-eventstream = "=0.61.6"
+aws-config = { version = "=1.15.1", features = ["behavior-version-latest"] }
+aws-sdk-bedrockruntime = { version = "=1.163.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-bedrock = { version = "=1.176.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-bedrockagentruntime = { version = "=1.161.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-translate = { version = "=1.129.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-s3 = { version = "=1.168.0", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
+aws-smithy-types = { version = "=1.10.1", features = ["http-body-1-x"] }
+aws-smithy-eventstream = "=0.61.7"
 http-body = "=1.1.0"
 bytes = "=1.12.2"
 aws-credential-types = "=1.4.0"
-aws-smithy-runtime-api = { version = "=1.23.0", features = ["client", "http-auth"] }
-aws-smithy-http-client = { version = "=1.6.1", features = ["rustls-aws-lc"] }
-tokio = { version = "=1.54.2", features = ["time", "macros", "sync", "rt", "fs", "io-util"] }
+aws-smithy-runtime-api = { version = "=1.23.1", features = ["client", "http-auth"] }
+aws-smithy-http-client = { version = "=1.6.2", features = ["rustls-aws-lc"] }
+tokio = { version = "=1.55.1", features = ["time", "macros", "sync", "rt", "fs", "io-util"] }
 tokio-util = "=0.7.20"
 futures-util = "=0.3.34"
 base64 = "=0.23.1"
@@ -33,6 +33,6 @@ tracing = "=0.1.45"
 # Decodes and encodes the Smithy RPC v2 CBOR bodies the Translate SDK sends and expects.
 ciborium = "=0.2.2"
 tempfile.workspace = true
-aws-smithy-http-client = { version = "=1.6.1", features = ["rustls-aws-lc", "test-util"] }
+aws-smithy-http-client = { version = "=1.6.2", features = ["rustls-aws-lc", "test-util"] }
 http = "=1.6.0"
-tokio = { version = "=1.54.2", features = ["time", "macros", "sync", "rt", "fs", "io-util", "rt-multi-thread", "test-util"] }
+tokio = { version = "=1.55.1", features = ["time", "macros", "sync", "rt", "fs", "io-util", "rt-multi-thread", "test-util"] }

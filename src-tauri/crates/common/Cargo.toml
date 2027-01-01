@@ -18,7 +18,7 @@ tracing-appender = "=0.2.6"
 indexmap = { version = "=2.15.0", features = ["serde"] }
 
 [target.'cfg(unix)'.dependencies]
-libc = "=0.2.191"
+libc = "=0.2.192"
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -12,7 +12,7 @@ thiserror.workspace = true
 sha1 = "=0.11.0"
 base64 = "=0.23.1"
 # tokenizers 1.0 pins =0.1.25, so this matches it.
-unicode-normalization = "=0.1.25"
+unicode-normalization = "=0.1.26"
 common = { path = "../common" }
 tracing = "=0.1.45"
 

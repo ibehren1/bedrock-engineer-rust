@@ -12,9 +12,9 @@ common = { path = "../common" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-tokio = { version = "=1.54.2", features = ["time", "sync", "macros", "rt"] }
+tokio = { version = "=1.55.1", features = ["time", "sync", "macros", "rt"] }
 chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std"] }
-uuid = { version = "=1.29.3", features = ["v4"] }
+uuid = { version = "=1.30.1", features = ["v4"] }
 tracing = "=0.1.45"
 
 [dev-dependencies]
@@ -22,4 +22,4 @@ tempfile.workspace = true
 tools = { path = "../tools" }
 bedrock = { path = "../bedrock" }
 async-trait = "=0.1.92"
-tokio = { version = "=1.54.2", features = ["time", "sync", "macros", "rt", "rt-multi-thread", "test-util"] }
+tokio = { version = "=1.55.1", features = ["time", "sync", "macros", "rt", "rt-multi-thread", "test-util"] }
